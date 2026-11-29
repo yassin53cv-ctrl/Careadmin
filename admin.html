@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VESTRA Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3A1348">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2351245F'/%3E%3Cpath d='M14 18l18 30 18-30' fill='none' stroke='%23F6B6D0' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF6FA;--card:#fff;--ink:#2B1233;--mut:#7C6A85;--line:#F0E4EF;--line2:#E6D6E6;
+  --purple:#51245F;--purple2:#7B3E8E;--pink:#F6B6D0;--pink2:#E58DB6;--lav:#F3E8F8;
+  --ok:#1E7A4B;--okbg:#DDF3E5;--warn:#9A6A00;--warnbg:#FFF1CC;--err:#B3261E;--errbg:#FDE3E1;
+  --r:20px;--shadow:0 14px 40px -22px rgba(81,36,95,.35);--ease:cubic-bezier(.22,1,.36,1);--side:268px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;
+  background-image:radial-gradient(900px 500px at 20% -10%,rgba(246,182,208,.35),transparent 60%),radial-gradient(700px 500px at 100% 30%,rgba(233,216,244,.5),transparent 60%);background-attachment:fixed}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+a{color:inherit}
+[hidden]{display:none!important}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--pink2);outline-offset:2px;border-radius:8px}
+
+/* ---------- layout (sidebar on the right) ---------- */
+.app{display:grid;grid-template-columns:minmax(0,1fr) var(--side);min-height:100vh}
+.main{min-width:0;padding:0 clamp(14px,2.4vw,34px) 60px}
+.side{position:sticky;top:0;height:100vh;grid-column:2;grid-row:1;color:#fff;display:flex;flex-direction:column;padding:28px 18px 22px;
+  background:radial-gradient(420px 320px at 70% 8%,rgba(229,141,182,.22),transparent 65%),linear-gradient(185deg,#4B1B5C 0%,#34113F 55%,#2A0E34 100%);overflow:hidden}
+.side::after{content:'';position:absolute;inset:auto -40% -12% -40%;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(246,182,208,.14),transparent);pointer-events:none}
+.brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin:6px 0 30px}
+.brand svg{width:46px;height:46px}
+.brand b{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:2rem;letter-spacing:.14em;margin-top:6px;text-indent:.14em}
+.brand small{font-size:.62rem;letter-spacing:.42em;color:var(--pink);margin-top:2px;text-indent:.42em}
+.nav{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
+.nav button{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:16px;color:rgba(255,255,255,.82);font-weight:500;text-align:left;transition:background .3s,color .3s,transform .3s var(--ease)}
+.nav button:hover{background:rgba(255,255,255,.09);color:#fff;transform:translateX(-3px)}
+.nav button.on{background:linear-gradient(110deg,rgba(255,255,255,.2),rgba(255,255,255,.1));color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.nav .badge{margin-left:auto;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:var(--pink);color:var(--purple);font-size:.76rem;font-weight:700;display:grid;place-items:center}
+.nav hr{border:0;border-top:1px solid rgba(255,255,255,.14);margin:10px 8px}
+.side-foot{margin-top:auto;position:relative;z-index:1;text-align:center}
+.side-foot p{font-family:'Playfair Display',Georgia,serif;font-size:1.15rem;line-height:1.35;margin-bottom:12px;color:#fff}
+.side-foot small{color:rgba(255,255,255,.55);font-size:.72rem}
+.scrim{position:fixed;inset:0;background:rgba(30,10,38,.5);backdrop-filter:blur(3px);z-index:40;opacity:0;pointer-events:none;transition:opacity .35s}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0;margin-bottom:6px;background:linear-gradient(var(--bg) 70%,transparent)}
+.who{display:flex;align-items:center;gap:12px;font-weight:600}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--purple);color:#fff;font-weight:700;font-size:1.1rem}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.8);border:1px solid var(--line2);font-weight:500;font-size:.9rem;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(30,122,75,.15)}
+.pill.busy .dot{background:#D99A00;box-shadow:0 0 0 4px rgba(217,154,0,.18);animation:pulse 1s infinite}
+.pill.off .dot{background:var(--err);box-shadow:0 0 0 4px rgba(179,38,30,.15)}
+@keyframes pulse{50%{opacity:.4}}
+.sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;padding:0 16px;height:46px;border-radius:99px;background:rgba(255,255,255,.85);border:1px solid var(--line2);min-width:200px;flex:0 1 330px}
+.search input{border:0;background:none;outline:0;width:100%}
+.menu-btn{display:none;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line2);place-items:center}
+
+/* ---------- common ---------- */
+h1.hello{font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.8rem,3.4vw,2.6rem);color:var(--purple);line-height:1.1}
+.sub{color:var(--mut);margin:4px 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;min-width:0}
+.card h2{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:10px;color:var(--ink)}
+.card h2 .ic{color:var(--purple2)}
+.row{display:flex;gap:16px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.link{color:var(--purple2);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.link:hover{color:var(--purple)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 22px;border-radius:99px;font-weight:600;transition:transform .3s var(--ease),box-shadow .3s,background .3s,opacity .3s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn-p{color:#fff;background:linear-gradient(110deg,var(--purple),var(--purple2) 60%,#C45E98);box-shadow:0 12px 26px -12px rgba(81,36,95,.7)}
+.btn-p:hover{box-shadow:0 16px 30px -12px rgba(196,94,152,.8);transform:translateY(-1px)}
+.btn-g{border:1.5px solid var(--line2);background:#fff;color:var(--purple)}
+.btn-g:hover{background:var(--lav)}
+.btn-d{background:var(--err);color:#fff}
+.btn-sm{height:38px;padding:0 16px;font-size:.88rem}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.ibtn{width:38px;height:38px;border-radius:12px;display:inline-grid;place-items:center;color:var(--purple2);transition:background .25s,transform .25s}
+.ibtn:hover{background:var(--lav)}
+.ibtn.dng:hover{background:var(--errbg);color:var(--err)}
+.ibtn[disabled]{opacity:.35;pointer-events:none}
+.tag{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.s-Pending{background:#FFE6A8;color:#7A5200}.s-Processing{background:#E4D2F7;color:#5B2A86}.s-Shipped{background:#D6DCFB;color:#2F3FA0}.s-Delivered{background:var(--okbg);color:var(--ok)}.s-Cancelled{background:#ECE6EC;color:#6B5A70}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-err{background:var(--errbg);color:var(--err)}.t-mut{background:#F1EAF2;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:34px 10px}
+.empty .ic{width:34px;height:34px;color:var(--pink2);margin-bottom:8px}
+.view{animation:rise .55s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stagger>*{animation:rise .6s var(--ease) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}
+
+/* ---------- stat cards ---------- */
+.stat{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:18px}
+.stat .ico{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#F9D3E4,#EBD6F5);color:var(--purple)}
+.stat .ico .ic{width:28px;height:28px}
+.stat b{display:block;font-size:1.9rem;line-height:1.1;font-weight:700;color:var(--purple)}
+.stat b em{font-style:normal;font-size:.95rem;margin-left:4px;color:var(--mut)}
+.stat>div{position:relative;z-index:1}
+.stat>div>span{color:var(--mut);font-size:.92rem}
+.stat svg.spark{position:absolute;right:0;bottom:0;width:44%;height:40px;opacity:.55;pointer-events:none}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;margin:0 -6px;padding:0 6px}
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;min-width:0}
+.tbl th{font-weight:600;color:var(--mut);font-size:.82rem;text-align:left;padding:10px 12px;background:#FAF2F8;white-space:nowrap}
+.tbl th:first-child{border-radius:12px 0 0 12px}.tbl th:last-child{border-radius:0 12px 12px 0}
+.tbl td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{transition:background .25s}
+.tbl tbody tr:hover{background:#FDF8FC}
+.tbl.cp th,.tbl.cp td{padding:11px 8px;font-size:.9rem}
+.thumb{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--lav);flex:none}
+.pc{display:flex;align-items:center;gap:12px;min-width:200px}
+.pc b{display:block;font-weight:600;line-height:1.25}.pc small{color:var(--mut)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--mut)}
+.st-sel{appearance:none;-webkit-appearance:none;border:0;border-radius:99px;padding:6px 28px 6px 14px;font-weight:600;font-size:.84rem;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23442' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.stock-in{width:84px;height:36px;border-radius:10px;border:1.5px solid var(--line2);padding:0 10px;background:#fff}
+.stock-in.low{border-color:#E8B100;background:#FFFAE8}.stock-in.out{border-color:var(--err);background:var(--errbg)}
+
+/* ---------- toggle ---------- */
+.sw{position:relative;display:inline-block;width:50px;height:28px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:1;margin:0}
+.sw i{position:absolute;inset:0;border-radius:99px;background:#DCCFDC;transition:background .3s}
+.sw i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s var(--ease)}
+.sw input:checked+i{background:linear-gradient(110deg,var(--purple),var(--purple2))}
+.sw input:checked+i::after{transform:translateX(22px)}
+.sw input:focus-visible+i{outline:3px solid var(--pink2);outline-offset:2px}
+
+/* ---------- forms ---------- */
+.f{display:grid;gap:14px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fld label{display:block;font-weight:600;font-size:.86rem;margin-bottom:6px}
+.fld label small{font-weight:400;color:var(--mut)}
+.fld input[type=text],.fld input[type=number],.fld input[type=url],.fld select,.fld textarea{width:100%;border:1.5px solid var(--line2);border-radius:14px;padding:11px 14px;background:#fff;transition:border-color .25s,box-shadow .25s}
+.fld textarea{min-height:96px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;border-color:var(--purple2);box-shadow:0 0 0 4px rgba(123,62,142,.12)}
+.fld.bad input,.fld.bad textarea{border-color:var(--err)}
+.err{color:var(--err);font-size:.82rem;margin-top:4px;min-height:0}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:inline-flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border:1.5px solid var(--line2);border-radius:99px;cursor:pointer;font-weight:500;font-size:.88rem;transition:all .25s}
+.chk input{accent-color:var(--purple)}
+.chk label:has(input:checked){background:var(--lav);border-color:var(--purple2);color:var(--purple)}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.swrow:last-child{border-bottom:0}
+.swrow b{display:block;font-weight:600}.swrow small{color:var(--mut)}
+.prev{display:flex;align-items:center;gap:14px}
+.prev img{width:84px;height:84px;border-radius:16px;object-fit:cover;background:var(--lav);border:1px solid var(--line)}
+.pick{max-height:260px;overflow:auto;border:1.5px solid var(--line2);border-radius:14px}
+.pick label{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick label:last-child{border-bottom:0}
+.pick label:hover{background:#FDF8FC}
+.pick input{accent-color:var(--purple);width:18px;height:18px}
+
+/* ---------- lists / cards ---------- */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.tools .search{flex:1 1 240px;max-width:420px;height:44px}
+.tools select{height:44px;border-radius:99px;border:1px solid var(--line2);background:#fff;padding:0 16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 16px;border-radius:99px;border:1px solid var(--line2);background:#fff;font-weight:500;font-size:.88rem;transition:all .25s}
+.chip.on,.chip:hover{background:var(--purple);color:#fff;border-color:var(--purple)}
+.colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.col{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.col .im{height:150px;background:var(--lav);position:relative}
+.col .im img{width:100%;height:100%;object-fit:cover}
+.col .im .tag{position:absolute;left:12px;top:12px}
+.col .bd{padding:16px;display:grid;gap:10px}
+.col h3{font-size:1.02rem}
+.col .act{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.top-prod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tp{background:#FCF7FB;border-radius:16px;padding:8px;text-align:center;font-size:.85rem}
+.tp img{width:100%;aspect-ratio:1.15;object-fit:cover;border-radius:12px;background:var(--lav);margin-bottom:6px}
+.tp b{display:block;font-weight:600;line-height:1.25;margin-bottom:2px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:16px;background:#F7EEF6;border:1px solid var(--line);font-weight:500;font-size:.9rem;transition:all .3s var(--ease)}
+.qa button:hover{background:var(--lav);transform:translateY(-3px)}
+.qa .ic{color:var(--purple2);width:24px;height:24px}
+.ss{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ss h3{font-size:1.2rem;color:var(--ok)}.ss h3.closed{color:var(--err)}
+.mini{display:flex;align-items:flex-end;gap:7px;height:64px}
+.mini i{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--pink2),var(--purple));min-height:4px;transform-origin:bottom;animation:grow .9s var(--ease) both}
+@keyframes grow{from{transform:scaleY(0)}}
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-size:11px;fill:#8A7A92;font-family:inherit}
+.chart .ln{fill:none;stroke:var(--purple);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.chart .ar{opacity:0;animation:fade .9s .5s forwards}
+@keyframes fade{to{opacity:1}}
+.chart .pt{fill:#fff;stroke:var(--purple);stroke-width:2.2;cursor:pointer;transition:r .2s}
+.chart .pt:hover{r:6}
+.chart .bar{fill:url(#bg);transform-origin:bottom;transform-box:fill-box;animation:grow .9s var(--ease) both;cursor:pointer}
+.tip{position:fixed;z-index:200;pointer-events:none;background:#fff;border:1.5px solid var(--line2);border-radius:14px;padding:7px 12px;font-size:.85rem;box-shadow:var(--shadow);transform:translate(-50%,-120%);white-space:nowrap}
+.tip b{display:block;color:var(--purple)}
+.bars-h .r{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;margin:10px 0;font-size:.9rem}
+.bars-h .tr{height:10px;border-radius:99px;background:#F4EAF3;overflow:hidden}
+.bars-h .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink2),var(--purple));animation:wide 1s var(--ease) both}
+@keyframes wide{from{width:0!important}}
+
+/* ---------- modal / toast ---------- */
+.mroot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(36,12,45,.5);backdrop-filter:blur(4px);animation:fade2 .25s both}
+@keyframes fade2{from{opacity:0}}
+.modal{width:min(640px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#fff;border-radius:26px;box-shadow:0 40px 90px -30px rgba(40,10,50,.7);animation:pop .4s var(--ease) both;overflow:hidden}
+.modal.wide{width:min(780px,100%)}
+@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.96)}}
+.modal>header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}
+.modal>header h3{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;color:var(--purple)}
+.modal .bd{padding:22px 24px;overflow:auto}
+.modal>footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--line);background:#FDF8FC;flex-wrap:wrap}
+.toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:300;display:grid;gap:10px;width:min(440px,calc(100% - 28px))}
+.toast{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--ink);color:#fff;box-shadow:0 20px 40px -18px rgba(0,0,0,.6);animation:pop .4s var(--ease) both}
+.toast.ok .ic{color:#7BE0A6}.toast.bad{background:#5A1410}.toast.bad .ic{color:#FFB3AD}
+.toast div{flex:1}
+.banner{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:16px;background:var(--errbg);color:var(--err);margin-bottom:16px;flex-wrap:wrap}
+.banner .btn{margin-left:auto}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(100deg,#F3E9F2 30%,#FBF3FA 50%,#F3E9F2 70%);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+.btn-wa{color:#fff;background:linear-gradient(110deg,#128C7E,#25D366);box-shadow:0 12px 26px -14px rgba(18,140,126,.8)}
+.btn-wa:hover{transform:translateY(-1px);box-shadow:0 16px 30px -14px rgba(18,140,126,.9)}
+.ibtn.wa{color:#128C7E}.ibtn.wa:hover{background:#DDF6E8}
+.toast .btn{height:34px;padding:0 14px;font-size:.8rem;flex:none}
+.att{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.att button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:14px;border-radius:16px;background:#FCF7FB;border:1px solid var(--line);transition:transform .3s var(--ease),background .3s}
+.att button:hover{background:var(--lav);transform:translateY(-3px)}
+.att b{font-size:1.6rem;line-height:1;color:var(--purple)}.att span{font-size:.84rem;color:var(--mut)}
+.att button.hot b{color:var(--err)}
+.today{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;color:var(--mut)}.today b{color:var(--purple)}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.legend code{background:var(--lav);color:var(--purple);padding:2px 9px;border-radius:99px;font-size:.8rem}
+.tplh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media (max-width:1180px){.att{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.att{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- responsive ---------- */
+@media (max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  :root{--side:0px}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;right:0;top:0;width:min(300px,86vw);z-index:50;transform:translateX(102%);transition:transform .45s var(--ease);}
+  body.nav-open .side{transform:none;box-shadow:-30px 0 60px -20px rgba(0,0,0,.5)}
+  body.nav-open .scrim{opacity:1;pointer-events:auto}
+  .menu-btn{display:grid}
+  .search{order:9;flex:1 1 100%}
+}
+@media (max-width:760px){
+  .f2{grid-template-columns:1fr}
+  .top-prod{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tbl.rs thead{display:none}
+  .tbl.rs,.tbl.rs tbody,.tbl.rs tr,.tbl.rs td{display:block;width:100%}
+  .tbl.rs tr{padding:12px;margin-bottom:12px;border:1px solid var(--line);border-radius:16px;background:#fff}
+  .tbl.rs td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:7px 2px;text-align:right}
+  .tbl.rs td::before{content:attr(data-l);color:var(--mut);font-size:.8rem;font-weight:600;text-align:left;flex:none}
+  .tbl.rs td.nl::before{display:none}
+  .tbl.rs td.nl{display:block;text-align:left}
+  .bars-h .r{grid-template-columns:84px 1fr auto}
+}
+@media (max-width:520px){.g4{grid-template-columns:minmax(0,1fr)}.pill.date{display:none}.qa{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.chart .ln{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4.2v9.6L12 21l-8-4.2V7.2L12 3z"/><path d="M4 7.2l8 4.3 8-4.3M12 11.5V21"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 16l4-4-4-4M20 12H9"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v4.5M12 18h.01"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 5v4h4M4 13a8 8 0 0 0 14.5 4M20 19v-4h-4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.3 6.6 20.3l1.1-6.1L3.2 9.9l6.1-.8L12 3.5z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v13M6 13l6 6 6-6"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.4-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M9 11h6M9 15h6"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.2-4A8 8 0 1 1 8 18.8L4 20z"/><path d="M9.2 8.2c-.4.5-.5 1.200-.2 2 .6 1.600 2.400 3.400 4.200 4 .8.300 1.500.100 2-.4l.4-.8-1.700-.9-.7.700c-1-.4-2-1.400-2.400-2.400l.7-.7-.9-1.700z"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></symbol>
+</defs>
+</svg>
+
+<div class="app">
+  <main class="main">
+    <header class="top">
+      <button class="menu-btn" id="menuBtn" aria-label="Open navigation"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="who"><span class="av">V</span><span>VESTRA Admin</span></div>
+      <span class="pill" id="syncPill" title="Connection to the database"><i class="dot"></i><span id="syncTxt">Connecting</span></span>
+      <span class="sp"></span>
+      <span class="pill date"><svg class="ic"><use href="#i-cal"/></svg><span id="todayTxt"></span></span>
+      <form class="search" id="gSearch" role="search"><input type="text" id="gq" placeholder="Search orders or products" aria-label="Search orders or products" autocomplete="off"><button type="submit" aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button></form>
+    </header>
+    <div id="view" class="view"></div>
+  </main>
+
+  <aside class="side" id="side" aria-label="Main navigation">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 16l20 34 20-34" fill="none" stroke="#F6B6D0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="8" r="4.5" fill="#F6B6D0"/></svg>
+      <b>VESTRA</b><small>SKINCARE</small>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-v="dashboard"><svg class="ic"><use href="#i-dash"/></svg>Dashboard</button>
+      <button data-v="orders"><svg class="ic"><use href="#i-bag"/></svg>Orders<span class="badge" id="ordBadge" hidden>0</span></button>
+      <button data-v="customers"><svg class="ic"><use href="#i-users"/></svg>Customers</button>
+      <button data-v="products"><svg class="ic"><use href="#i-box"/></svg>Products</button>
+      <button data-v="collections"><svg class="ic"><use href="#i-layers"/></svg>Collections</button>
+      <button data-v="messages"><svg class="ic"><use href="#i-wa"/></svg>WhatsApp Messages</button>
+      <button data-v="analytics"><svg class="ic"><use href="#i-chart"/></svg>Analytics</button>
+      <button data-v="settings"><svg class="ic"><use href="#i-gear"/></svg>Settings</button>
+      <hr>
+      <button data-v="logout"><svg class="ic"><use href="#i-out"/></svg>Logout</button>
+    </nav>
+    <div class="side-foot"><p>Your Beauty.<br>Our Priority.</p><small id="yr"></small></div>
+  </aside>
+</div>
+<div class="scrim" id="scrim"></div>
+<div id="mroot"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+/*CORE-START*/
+'use strict';
+/* =====================================================================
+   VESTRA admin — data layer. Same JSONBin credentials as index.html.
+   ===================================================================== */
+const BIN_ID = '6b0bcde39ae09061bb87b502';
+const MASTER_KEY = '$2a$10$hdibGS3aF6EUf0BzXH8FQ.Rnqpr7/sWUEhXdLF3oz1ZvqMrqIS9rm';
+const API = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
+const STATUSES = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+const SEED = {"products":[{"id":"p01","name":"Coconut Hand Cream","brand":"","collectionLabel":"BODY CARE","collections":["body"],"size":"400ml","type":"","isBundle":false,"desc":"Indulge your hands in a rich coconut-inspired moisturizing experience. Helps soften dry hands and leaves skin feeling smooth and nourished.","price":349,"compareAt":449,"image":"product-01.jpg","w":735,"h":985,"pos":"50% 50%","alt":"Coconut Hand Cream 400ml pump bottle surrounded by a swirl of cream and coconut pieces","badge":"SPECIAL OFFER","hover":"zoom","enter":"up","bestseller":true},{"id":"p02","name":"Coconut Lip Sleeping Duo","brand":"","collectionLabel":"LIP CARE","collections":["lip","bundles"],"size":"","type":"2-Piece Bundle","isBundle":true,"desc":"Your overnight lip care essentials in one beautiful duo. Designed to moisturize, soften, and leave your lips feeling smooth by morning.","price":799,"compareAt":999,"image":"product-02.jpg","w":736,"h":1109,"pos":"50% 38%","alt":"Two brown lip sleeping masks with a glossy caramel-coloured drip","badge":"LIMITED OFFER","hover":"rotate","enter":"rot","bestseller":true},{"id":"p03","name":"Sulfur 10% Powder-to-Cream Concentrate","brand":"The Ordinary","collectionLabel":"SERUMS & TREATMENTS","collections":["serums","face"],"size":"5g","type":"","isBundle":false,"desc":"A targeted sulfur-based skincare treatment formulated to help reduce the appearance of blemishes and excess oil.","price":1699,"compareAt":1999,"image":"product-03.jpg","w":736,"h":1308,"pos":"50% 50%","alt":"The Ordinary Sulfur 10% Powder-to-Cream Concentrate bottle between two glossy spheres","badge":"SPECIAL OFFER","hover":"slide","enter":"scale","bestseller":true},{"id":"p04","name":"The Ordinary Face Serum","brand":"The Ordinary","collectionLabel":"SERUMS & TREATMENTS","collections":["serums","face"],"size":"","type":"","isBundle":false,"desc":"A lightweight facial serum to complement your daily skincare routine.","price":1499,"compareAt":1799,"image":"product-04.jpg","w":736,"h":1311,"pos":"50% 52%","alt":"The Ordinary serum bottle with a dropper, encircled by a ribbon of clear liquid","badge":"LIMITED OFFER","hover":"blur","enter":"blur","bestseller":false},{"id":"p05","name":"Hydration & Radiance Collection","brand":"Caudalie","collectionLabel":"SKINCARE BUNDLES","collections":["bundles","face","moisturizers"],"size":"","type":"Multi-Product Bundle","isBundle":true,"desc":"A carefully curated beauty collection featuring moisturizing and radiance-focused skincare essentials for an elevated daily routine.","price":3999,"compareAt":4799,"image":"product-05.jpg","w":736,"h":920,"pos":"50% 50%","alt":"Caudalie hydration and radiance skincare set in red and coral packaging on a peach background","badge":"SPECIAL OFFER","hover":"tilt","enter":"left","bestseller":true},{"id":"p06","name":"Premier Cru Luxury Collection","brand":"Caudalie","collectionLabel":"PREMIUM SKINCARE","collections":["premium","bundles","face"],"size":"","type":"Multi-Product Bundle","isBundle":true,"desc":"Experience a luxurious skincare ritual with this premium multi-product collection from the Caudalie Premier Cru range.","price":6499,"compareAt":7499,"image":"product-06.jpg","w":736,"h":730,"pos":"50% 50%","alt":"Caudalie Premier Cru collection of jars, serum and cream in deep purple packaging","badge":"LIMITED OFFER","hover":"shine","enter":"clip","bestseller":true},{"id":"p07","name":"Effaclar Purifying Foaming Gel","brand":"La Roche-Posay","collectionLabel":"FACE CARE","collections":["face"],"size":"400ml","type":"","isBundle":false,"desc":"A soap-free, paraben-free foaming gel cleanser for oily skin. Non-comedogenic, tested on acne-prone skin and formulated with an optimized pH.","price":1017,"compareAt":0,"image":"product-07.jpg","w":736,"h":1104,"pos":"50% 45%","alt":"La Roche-Posay Effaclar Purifying Foaming Gel cleanser bottle resting in blue water and foam","badge":"","hover":"blur","enter":"up","bestseller":false},{"id":"p08","name":"Anthelios UVMune 400 Dermo-Pediatrics Invisible Spray SPF50+","brand":"La Roche-Posay","collectionLabel":"SUN CARE","collections":["face","body"],"size":"200ml","type":"","isBundle":false,"desc":"A very high protection invisible sunscreen spray with ultra-long UVA protection, designed for children’s sensitive and atopy-prone skin. Water, sweat and sand resistant.","price":1250,"compareAt":0,"image":"product-08.jpg","w":736,"h":985,"pos":"50% 55%","alt":"La Roche-Posay Anthelios UVMune 400 Dermo-Pediatrics Invisible Spray SPF50+ on sand with seashells","badge":"","hover":"zoom","enter":"scale","bestseller":false},{"id":"p09","name":"Anthelios Invisible Fluid SPF50+","brand":"La Roche-Posay","collectionLabel":"SUN CARE","collections":["face"],"size":"50ml","type":"","isBundle":false,"desc":"An ultra-protective, ultra-resistant invisible fluid sunscreen with Shaka Protect Tech. Fragrance-free and designed for daily facial sun protection.","price":1070,"compareAt":0,"image":"product-09.jpg","w":736,"h":1104,"pos":"50% 50%","alt":"La Roche-Posay Anthelios SPF50+ invisible fluid resting on sand with seashells and a pearl necklace","badge":"","hover":"shine","enter":"blur","bestseller":false},{"id":"p10","name":"Madagascar Centella Ampoule Foam","brand":"SKIN1004","collectionLabel":"FACE CARE","collections":["face"],"size":"125ml","type":"","isBundle":false,"desc":"A gentle foaming face cleanser made with pure Centella from Madagascar, for a soft and comfortable everyday cleanse.","price":1200,"compareAt":0,"image":"product-10.jpg","w":736,"h":1104,"pos":"50% 50%","alt":"SKIN1004 Madagascar Centella Ampoule Foam tube on creamy swipes","badge":"","hover":"rotate","enter":"rot","bestseller":false}],"collections":[{"id":"body","name":"BODY CARE","short":"Body Care","img":"product-01.jpg","pos":"50% 38%","w":735,"h":985},{"id":"face","name":"FACE CARE","short":"Face Care","img":"product-03.jpg","pos":"50% 46%","w":736,"h":1308},{"id":"serums","name":"SERUMS & TREATMENTS","short":"Serums","img":"product-04.jpg","pos":"50% 60%","w":736,"h":1311},{"id":"lip","name":"LIP CARE","short":"Lip Care","img":"product-02.jpg","pos":"50% 34%","w":736,"h":1109},{"id":"moisturizers","name":"MOISTURIZERS","short":"Moisturizers","img":"product-06.jpg","pos":"50% 50%","w":736,"h":730},{"id":"bundles","name":"SKINCARE BUNDLES","short":"Bundles","img":"product-05.jpg","pos":"50% 50%","w":736,"h":920}]};
+const DEFAULT_SETTINGS = {
+  storeOpen: true, closedMessage: '', whatsappNumber: '201022950178',
+  payments: { vodafone: { enabled: true, number: '01022950178', accountName: '' }, instapay: { enabled: true, handle: '01022950178', accountName: '' }, cod: { enabled: true } },
+  announcements: [], featuredIds: [], promo: { eyebrow: '', text: '', bannerText: '', bannerLink: '' }
+};
+const hooks = { onCommit: () => {}, onSync: () => {} };
+const clone = o => JSON.parse(JSON.stringify(o));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function req(method, body, ms = 15000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const h = { 'X-Master-Key': MASTER_KEY };
+    if (body) { h['Content-Type'] = 'application/json'; h['X-Bin-Versioning'] = 'false'; } else h['X-Bin-Meta'] = 'false';
+    const r = await fetch(API + (body ? '' : '/latest'), { method, headers: h, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal, cache: 'no-store' });
+    if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) { /* no body */ } throw new Error('JSONBin ' + r.status + (m ? ': ' + m : '')); }
+    return await r.json().catch(() => ({}));
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('JSONBin did not respond in time.');
+    if (e instanceof TypeError) throw new Error('Cannot reach JSONBin. Check your internet connection.');
+    throw e;
+  } finally { clearTimeout(t); }
+}
+function norm(d) {
+  if (d && d.record && !d.products && !d.orders && !d.settings) d = d.record;
+  d = d && typeof d === 'object' ? d : {};
+  return { ...d, products: Array.isArray(d.products) ? d.products : [], collections: Array.isArray(d.collections) ? d.collections : [], orders: Array.isArray(d.orders) ? d.orders : [],
+    settings: d.settings && typeof d.settings === 'object' && !Array.isArray(d.settings) ? d.settings : {}, meta: d.meta && typeof d.meta === 'object' ? d.meta : {} };
+}
+const readDb = async () => norm(await req('GET'));
+
+/* Every write: read the latest data -> apply the change to THAT copy -> write -> read back and verify.
+   Nothing is reported as saved unless the read-back contains the change. Orders and unknown keys are always preserved. */
+let chain = Promise.resolve();
+function mutate(apply, check) {
+  const run = async () => {
+    hooks.onSync('saving');
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const cur = await readDb();
+      const next = clone(cur);
+      const res = apply(next);
+      if (res && res.noop) { hooks.onCommit(cur); return res; }                  // nothing to change: no write
+      const fresh = await readDb();                                              // a customer order may have landed meanwhile: start over from the newest data
+      if ((Number(fresh.meta.rev) || 0) !== (Number(cur.meta.rev) || 0) || fresh.orders.length !== cur.orders.length) { await wait(150); continue; }
+      next.meta = { ...next.meta, rev: (Number(cur.meta.rev) || 0) + 1, updatedAt: new Date().toISOString(), by: 'admin' };
+      await req('PUT', next);
+      await wait(attempt ? 700 : 250);
+      const back = await readDb();
+      if (check(back, res)) { hooks.onCommit(back); return res; }
+    }
+    throw new Error('The change could not be confirmed in the database. Nothing was reported as saved. Please try again.');
+  };
+  const p = chain.then(run);
+  chain = p.catch(() => {});
+  return p.finally(() => hooks.onSync('idle'));
+}
+const canon = v => Array.isArray(v) ? v.map(canon) : (v && typeof v === 'object') ? Object.keys(v).sort().reduce((o, k) => (v[k] === undefined ? o : (o[k] = canon(v[k]), o)), {}) : v;
+const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+const userErr = m => { const e = new Error(m); e.user = true; return e; };
+const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+const key = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+const ops = {
+  seed: () => mutate(db => {
+    if (db.meta && db.meta.seeded) return { skipped: true, noop: true };
+    if (!db.products.length) db.products = clone(SEED.products);
+    if (!db.collections.length) db.collections = clone(SEED.collections);
+    db.settings = { ...clone(DEFAULT_SETTINGS), ...db.settings }; db.meta = { ...db.meta, seeded: true };
+    return { skipped: false };
+  }, (b, r) => r.skipped || (b.meta.seeded === true && b.products.length > 0)),
+
+  saveProduct: (vals, editId, stamp) => mutate(db => {
+    const clash = db.products.find(p => p.id !== editId && key(p.name) === key(vals.name) && key(p.brand) === key(vals.brand));
+    if (editId) {
+      const i = db.products.findIndex(p => p.id === editId);
+      if (i < 0) throw userErr('This product no longer exists. It may have been deleted. Refresh and try again.');
+      if (clash) throw userErr('Another product already has this name and brand.');
+      const p = { ...db.products[i], ...vals, id: editId, updatedAt: stamp }; db.products[i] = p; return p;
+    }
+    const done = db.products.find(p => p.createdAt === stamp);               // retry of a write that already landed
+    if (done) return done;
+    if (clash) throw userErr('A product with this name and brand already exists.');
+    let n = Math.max(0, ...db.products.map(p => +(/^p(\d+)$/.exec(p.id) || [0, 0])[1]));
+    let id; do { n++; id = 'p' + String(n).padStart(2, '0'); } while (db.products.some(p => p.id === id));
+    const p = { hover: 'zoom', enter: 'up', ...vals, id, createdAt: stamp, updatedAt: stamp }; db.products.push(p); return p;
+  }, (b, r) => same(b.products.find(p => p.id === r.id), r)),
+
+  patchProduct: (id, patch) => mutate(db => {
+    const i = db.products.findIndex(p => p.id === id); if (i < 0) throw userErr('This product no longer exists.');
+    db.products[i] = { ...db.products[i], ...patch, updatedAt: new Date().toISOString() }; return { id, patch };
+  }, (b, r) => { const p = b.products.find(x => x.id === r.id); return !!p && Object.keys(r.patch).every(k => same(p[k], r.patch[k])); }),
+
+  deleteProduct: id => mutate(db => {
+    if (!db.products.some(p => p.id === id)) return { id, already: true, noop: true };
+    db.products = db.products.filter(p => p.id !== id);
+    if (Array.isArray(db.settings.featuredIds)) db.settings.featuredIds = db.settings.featuredIds.filter(x => x !== id);
+    return { id };
+  }, (b, r) => !b.products.some(p => p.id === r.id)),
+
+  saveCollection: (vals, editId, stamp) => mutate(db => {
+    if (editId) {
+      const i = db.collections.findIndex(c => c.id === editId); if (i < 0) throw userErr('This collection no longer exists.');
+      const c = { ...db.collections[i], ...vals, id: editId, updatedAt: stamp }; db.collections[i] = c; return c;
+    }
+    const done = db.collections.find(c => c.createdAt === stamp); if (done) return done;
+    if (db.collections.some(c => key(c.name) === key(vals.name))) throw userErr('A collection with this name already exists.');
+    const base = slug(vals.short || vals.name) || 'collection'; let id = base, n = 1;
+    while (db.collections.some(c => c.id === id)) id = base + '-' + (++n);
+    const c = { enabled: true, ...vals, id, createdAt: stamp, updatedAt: stamp }; db.collections.push(c); return c;
+  }, (b, r) => same(b.collections.find(c => c.id === r.id), r)),
+
+  patchCollection: (id, patch) => mutate(db => {
+    const i = db.collections.findIndex(c => c.id === id); if (i < 0) throw userErr('This collection no longer exists.');
+    db.collections[i] = { ...db.collections[i], ...patch }; return { id, patch };
+  }, (b, r) => { const c = b.collections.find(x => x.id === r.id); return !!c && Object.keys(r.patch).every(k => same(c[k], r.patch[k])); }),
+
+  moveCollection: (id, dir) => mutate(db => {
+    const i = db.collections.findIndex(c => c.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= db.collections.length) return { order: db.collections.map(c => c.id) };
+    [db.collections[i], db.collections[j]] = [db.collections[j], db.collections[i]]; return { order: db.collections.map(c => c.id) };
+  }, (b, r) => same(b.collections.map(c => c.id), r.order)),
+
+  deleteCollection: id => mutate(db => {
+    db.collections = db.collections.filter(c => c.id !== id);
+    db.products = db.products.map(p => p.collections && p.collections.includes(id) ? { ...p, collections: p.collections.filter(x => x !== id) } : p);
+    return { id };
+  }, (b, r) => !b.collections.some(c => c.id === r.id) && !b.products.some(p => (p.collections || []).includes(r.id))),
+
+  assign: (cid, ids) => mutate(db => {
+    if (!db.collections.some(c => c.id === cid)) throw userErr('This collection no longer exists.');
+    const set = new Set(ids);
+    db.products = db.products.map(p => { const has = (p.collections || []).includes(cid), want = set.has(p.id);
+      if (has === want) return p; return { ...p, collections: want ? [...(p.collections || []), cid] : p.collections.filter(x => x !== cid) }; });
+    return { cid, want: [...set].filter(id => db.products.some(p => p.id === id)).sort() };
+  }, (b, r) => same(b.products.filter(p => (p.collections || []).includes(r.cid)).map(p => p.id).sort(), r.want)),
+
+  setStatus: (oid, status) => mutate(db => {
+    if (!STATUSES.includes(status)) throw userErr('Unknown status.');
+    const i = db.orders.findIndex(o => (o.id || o.ref) === oid); if (i < 0) throw userErr('Order not found.');
+    const o = db.orders[i], hist = Array.isArray(o.statusHistory) ? o.statusHistory : [];
+    const now = new Date().toISOString(), next = { ...o, status, statusHistory: [...hist, { status, at: now }] };
+    if (status === 'Delivered' && o.paymentMethod === 'cod' && o.paymentStatus !== 'paid') { next.paymentStatus = 'paid'; next.paidAt = now; next.statusHistory.push({ payment: 'paid', at: now }); }  // cash collected by the courier
+    db.orders[i] = next; return { oid, status };
+  }, (b, r) => { const o = b.orders.find(x => (x.id || x.ref) === r.oid); return !!o && o.status === r.status; }),
+
+  /* Confirm (or undo) a payment. The customer sees the change under "My account > orders" on the website. */
+  setPayment: (oid, paid) => mutate(db => {
+    const i = db.orders.findIndex(o => (o.id || o.ref) === oid); if (i < 0) throw userErr('Order not found.');
+    const o = db.orders[i], hist = Array.isArray(o.statusHistory) ? o.statusHistory : [], now = new Date().toISOString();
+    if (paid && o.status === 'Cancelled') throw userErr('This order is cancelled. Change its status first.');
+    const next = { ...o, paymentStatus: paid ? 'paid' : (o.paymentMethod === 'cod' ? 'cash_on_delivery' : 'awaiting_payment'), paidAt: paid ? now : null,
+      statusHistory: [...hist, { payment: paid ? 'paid' : 'unpaid', at: now }] };
+    if (paid && (!STATUSES.includes(o.status) || o.status === 'Pending')) { next.status = 'Processing'; next.statusHistory.push({ status: 'Processing', at: now }); }
+    db.orders[i] = next; return { oid, paid };
+  }, (b, r) => { const o = b.orders.find(x => (x.id || x.ref) === r.oid); return !!o && (o.paymentStatus === 'paid') === r.paid; }),
+
+  patchOrder: (oid, patch) => mutate(db => {
+    const i = db.orders.findIndex(o => (o.id || o.ref) === oid); if (i < 0) throw userErr('Order not found.');
+    db.orders[i] = { ...db.orders[i], ...patch }; return { oid, patch };
+  }, (b, r) => { const o = b.orders.find(x => (x.id || x.ref) === r.oid); return !!o && Object.keys(r.patch).every(k => same(o[k], r.patch[k])); }),
+
+  saveSettings: s => mutate(db => { db.settings = { ...db.settings, ...clone(s) }; return { s: clone(s) }; },
+    (b, r) => Object.keys(r.s).every(k => same(b.settings[k], r.s[k])))
+};
+
+/* ---------- statistics (computed only from real orders) ---------- */
+const orderStatus = o => STATUSES.includes(o.status) ? o.status : 'Pending';
+const orderId = o => o.id || o.ref || '';
+const orderTotal = o => Number(o.total) || 0;
+const live = db => db.orders.filter(o => orderStatus(o) !== 'Cancelled');
+const sum = a => a.reduce((s, x) => s + x, 0);
+const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function dailySeries(db, days, now = new Date()) {
+  const map = {}; live(db).forEach(o => { const t = new Date(o.date); if (!isNaN(t)) { const k = dayKey(t); map[k] = (map[k] || 0) + orderTotal(o); } });
+  return Array.from({ length: days }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1 - i)); return { d, v: map[dayKey(d)] || 0 }; });
+}
+function monthlySeries(db, n, now = new Date()) {
+  const map = {}; live(db).forEach(o => { const t = new Date(o.date); if (!isNaN(t)) { const k = t.getFullYear() + '-' + t.getMonth(); map[k] = (map[k] || 0) + orderTotal(o); } });
+  return Array.from({ length: n }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - (n - 1 - i), 1); return { d, v: map[d.getFullYear() + '-' + d.getMonth()] || 0 }; });
+}
+function topProducts(db) {
+  const m = {};
+  live(db).forEach(o => (o.items || []).forEach(i => { const k = i.productId || i.id || i.name; const q = Number(i.quantity || i.qty) || 0;
+    const r = m[k] || (m[k] = { id: k, name: i.name, qty: 0, rev: 0 }); r.qty += q; r.rev += Number(i.lineTotal) || (Number(i.price) || 0) * q; }));
+  return Object.values(m).sort((a, b) => b.qty - a.qty || b.rev - a.rev);
+}
+/*CORE-END*/
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-US') + ' EGP';
+const kfmt = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(Math.round(n));
+const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dShort = d => M[d.getMonth()] + ' ' + d.getDate();
+const dFull = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+function ago(iso) { const s = (Date.now() - new Date(iso)) / 1000; if (isNaN(s)) return ''; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; if (s < 604800) return Math.floor(s / 86400) + 'd ago'; return dFull(iso).slice(0, 11); }
+const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
+const imgSrc = u => esc(u || '');
+const PAYLABEL = { vodafone: 'Vodafone Cash', instapay: 'InstaPay', cod: 'Cash on Delivery' };
+const payOf = o => o.paymentLabel || PAYLABEL[o.paymentMethod] || o.paymentMethod || '';
+const isPaid = o => o.paymentStatus === 'paid';
+const payTag = o => isPaid(o) ? '<span class="tag t-ok">Paid</span>' : o.paymentMethod === 'cod' ? '<span class="tag t-mut">Pay on delivery</span>' : '<span class="tag t-warn">Awaiting payment</span>';
+const histHtml = h => h.payment ? `<span class="tag ${h.payment === 'paid' ? 't-ok' : 't-warn'}">${h.payment === 'paid' ? 'Payment confirmed' : 'Payment unconfirmed'}</span>` : badgeHtml(h.status);
+
+const S = { db: null, view: 'dashboard', range: 30, oq: '', ost: 'all', pq: '', pf: 'all', loadErr: '', lastSync: 0, online: true, knownOrders: -1, sig: '', opay: 'all', odate: 'all', cq: '', mlang: null };
+
+/* ---------- toasts / modal ---------- */
+function toast(msg, kind = 'ok', act) {
+  const el = document.createElement('div'); el.className = 'toast ' + kind; el.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+  el.innerHTML = `${ic(kind === 'ok' ? 'check' : 'alert')}<div>${esc(msg)}</div>${act ? `<button type="button" class="btn btn-wa">${ic('wa')}${esc(act.label)}</button>` : ''}`; $('#toasts').appendChild(el);
+  if (act) el.querySelector('button').onclick = () => { el.remove(); act.fn(); };
+  setTimeout(() => { el.style.transition = 'opacity .4s'; el.style.opacity = 0; setTimeout(() => el.remove(), 450); }, kind === 'bad' ? 7000 : act ? 10000 : 3200);
+}
+let modalEl = null, lastFocus = null;
+function modal({ title, body, footer = '', wide = false }) {
+  closeModal(true); lastFocus = document.activeElement;
+  const r = $('#mroot'); r.innerHTML = `<div class="mroot"><div class="modal${wide ? ' wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h3>${esc(title)}</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></header><div class="bd">${body}</div>${footer ? `<footer>${footer}</footer>` : ''}</div></div>`;
+  modalEl = r.firstElementChild;
+  modalEl.addEventListener('mousedown', e => { if (e.target === modalEl) closeModal(); });
+  modalEl.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
+  const f = $('input:not([type=checkbox]),textarea,select,button.btn', modalEl); f && f.focus({ preventScroll: true });
+  return modalEl;
+}
+function closeModal(silent) { if (!modalEl) return; $('#mroot').innerHTML = ''; modalEl = null; if (!silent && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); document.body.classList.remove('nav-open'); } });
+function confirmBox({ title, text, ok = 'Confirm', danger = false }) {
+  return new Promise(res => {
+    const m = modal({ title, body: `<p>${text}</p>`, footer: `<button class="btn btn-g" data-no>Cancel</button><button class="btn ${danger ? 'btn-d' : 'btn-p'}" data-yes>${esc(ok)}</button>` });
+    m.addEventListener('click', e => { if (e.target.closest('[data-yes]')) { closeModal(); res(true); } else if (e.target.closest('[data-no],[data-close]')) { closeModal(); res(false); } });
+  });
+}
+async function run(btn, fn, okMsg, act) {                       // runs a save with a busy button; reports success only after confirmation
+  const label = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Saving'; }
+  try { const r = await fn(); if (okMsg) toast(okMsg, 'ok', act); return { ok: true, r }; }
+  catch (e) { console.error(e); toast(e.user ? e.message : 'Not saved: ' + e.message, 'bad'); return { ok: false }; }
+  finally { if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = label; } }
+}
+
+/* ---------- sync state ---------- */
+hooks.onSync = st => { const p = $('#syncPill'), t = $('#syncTxt'); p.classList.toggle('busy', st === 'saving'); if (st === 'saving') t.textContent = 'Saving'; else paintSync(); };
+function paintSync() {
+  const p = $('#syncPill'), t = $('#syncTxt'); p.classList.remove('busy'); p.classList.toggle('off', !S.online);
+  t.textContent = !S.online ? 'Offline' : 'Online' + (S.lastSync ? ' · ' + new Date(S.lastSync).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
+}
+const dbSig = db => JSON.stringify([db.products, db.collections, db.settings, db.orders.length, db.orders.map(o => orderStatus(o)).join()]);
+function setDb(db, { render = true } = {}) {
+  if (S.db && (Number(db.meta.rev) || 0) < (Number(S.db.meta.rev) || 0)) return false;       // never replace newer data with an older copy
+  const changed = dbSig(db) !== S.sig; S.db = db; S.sig = dbSig(db); S.lastSync = Date.now(); S.online = true; S.loadErr = '';
+  paintSync(); paintBadge();
+  if (render && changed) renderView(true);
+  return changed;
+}
+hooks.onCommit = db => setDb(db);
+function paintBadge() { const n = S.db ? S.db.orders.filter(o => orderStatus(o) === 'Pending').length : 0; const b = $('#ordBadge'); b.textContent = n > 99 ? '99+' : n; b.hidden = !n; document.title = (n ? '(' + n + ') ' : '') + 'VESTRA Admin'; }
+
+async function load(first) {
+  try {
+    let db = await readDb();
+    if (!db.meta.seeded) {                                    // first run: migrate the existing catalog into JSONBin
+      setDb(db, { render: false }); S.db = db; renderView();
+      await ops.seed(); toast('Your existing products and collections were migrated into the database.'); return;
+    }
+    S.knownOrders = db.orders.length; setDb(db, { render: false }); renderView();
+  } catch (e) {
+    console.error(e); S.online = false; S.loadErr = e.message; paintSync(); renderView();
+  }
+}
+async function poll() {
+  if (document.hidden || modalEl || !S.db) return;
+  try {
+    const db = await readDb(), was = S.db.orders.length;
+    setDb(db, { render: S.view !== 'settings' });
+    if (S.db.orders.length > was) { toast('New order received'); beep(); }
+  } catch (e) { S.online = false; paintSync(); }
+}
+
+/* ---------- charts ---------- */
+function niceMax(v) { if (v <= 0) return 1000; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function smooth(pts) {
+  if (pts.length < 2) return ''; let d = `M${pts[0].x},${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const lo = Math.min(p1.y, p2.y), hi = Math.max(p1.y, p2.y), cl = y => Math.min(hi, Math.max(lo, y));
+    d += `C${p1.x + (p2.x - p0.x) / 6},${cl(p1.y + (p2.y - p0.y) / 6)} ${p2.x - (p3.x - p1.x) / 6},${cl(p2.y - (p3.y - p1.y) / 6)} ${p2.x},${p2.y}`;
+  } return d;
+}
+function lineChart(data, h = 250) {
+  const W = 640, pl = 44, pr = 14, pt = 16, pb = 30, max = niceMax(Math.max(0, ...data.map(d => d.v)));
+  const X = i => pl + (W - pl - pr) * (data.length < 2 ? .5 : i / (data.length - 1)), Y = v => pt + (h - pt - pb) * (1 - v / max);
+  const pts = data.map((d, i) => ({ x: X(i), y: Y(d.v) }));
+  const grid = [0, 1, 2, 3, 4].map(k => { const v = max * k / 4, y = Y(v); return `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#EFE3EE" stroke-dasharray="${k ? '4 5' : '0'}"/><text x="${pl - 8}" y="${y + 4}" text-anchor="end">${kfmt(v)}</text>`; }).join('');
+  const step = Math.max(1, Math.round(data.length / 6)), lab = data.map((d, i) => (i % step === 0 || i === data.length - 1) && (data.length - 1 - i >= step * .6 || i === data.length - 1) ? `<text x="${X(i)}" y="${h - 8}" text-anchor="middle">${dShort(d.d)}</text>` : '').join('');
+  const line = smooth(pts), area = pts.length > 1 ? `${line}L${pts[pts.length - 1].x},${Y(0)}L${pts[0].x},${Y(0)}Z` : '';
+  const dots = pts.map((p, i) => data[i].v > 0 || data.length <= 31 ? `<circle class="pt" cx="${p.x}" cy="${p.y}" r="${data.length > 31 ? 3 : 4}" data-tip="${esc(dShort(data[i].d))}|${esc(fmt(data[i].v))}"/>` : '').join('');
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="Revenue chart"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7B3E8E" stop-opacity=".32"/><stop offset="1" stop-color="#F6B6D0" stop-opacity="0"/></linearGradient></defs>${grid}${lab}<path class="ar" d="${area}" fill="url(#ga)"/><path class="ln" style="--len:2400" pathLength="2400" d="${line}"/>${dots}</svg></div>`;
+}
+function barChart(data, h = 230) {
+  const W = 640, pl = 44, pr = 10, pt = 14, pb = 30, max = niceMax(Math.max(0, ...data.map(d => d.v))), bw = (W - pl - pr) / data.length;
+  const Y = v => pt + (h - pt - pb) * (1 - v / max);
+  const grid = [0, 1, 2, 3, 4].map(k => { const v = max * k / 4, y = Y(v); return `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#EFE3EE" stroke-dasharray="${k ? '4 5' : '0'}"/><text x="${pl - 8}" y="${y + 4}" text-anchor="end">${kfmt(v)}</text>`; }).join('');
+  const bars = data.map((d, i) => { const x = pl + i * bw + bw * .2, w = bw * .6, y = Y(d.v), hh = Math.max(d.v > 0 ? 3 : 0, Y(0) - y);
+    return `<rect class="bar" x="${x}" y="${Y(0) - hh}" width="${w}" height="${hh}" rx="7" style="animation-delay:${i * 60}ms" data-tip="${esc(M[d.d.getMonth()] + ' ' + d.d.getFullYear())}|${esc(fmt(d.v))}"/><text x="${x + w / 2}" y="${h - 8}" text-anchor="middle">${M[d.d.getMonth()]}</text>`; }).join('');
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="Monthly revenue chart"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E58DB6"/><stop offset="1" stop-color="#51245F"/></linearGradient></defs>${grid}${bars}</svg></div>`;
+}
+function spark(vals) {
+  const w = 160, h = 46, mx = Math.max(1, ...vals), pts = vals.map((v, i) => ({ x: 4 + (w - 8) * (vals.length < 2 ? 1 : i / (vals.length - 1)), y: h - 6 - (h - 14) * v / mx }));
+  const l = smooth(pts); return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E58DB6" stop-opacity=".45"/><stop offset="1" stop-color="#F6B6D0" stop-opacity="0"/></linearGradient></defs><path d="${l}L${w - 4},${h}L4,${h}Z" fill="url(#sg)"/><path d="${l}" fill="none" stroke="#C45E98" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+const PH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#F3E8F8"/><path d="M22 54l12-14 9 10 6-7 9 11z" fill="#E58DB6" opacity=".7"/><circle cx="30" cy="28" r="6" fill="#E58DB6" opacity=".7"/></svg>');
+document.addEventListener('error', e => { const i = e.target; if (i && i.tagName === 'IMG' && i.src !== PH && !i.dataset.fb) { i.dataset.fb = '1'; i.src = PH; } }, true);
+const tip = $('#tip');
+document.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if (!t) { tip.hidden = true; return; } const [a, b] = t.dataset.tip.split('|'); tip.innerHTML = `<b>${a}</b>${b}`; tip.hidden = false; const r = t.getBoundingClientRect(); tip.style.left = r.left + r.width / 2 + 'px'; tip.style.top = r.top + 'px'; });
+document.addEventListener('scroll', () => { tip.hidden = true; }, true);
+function countUp(root) {
+  $$('[data-count]', root).forEach(el => { const end = +el.dataset.count, suf = el.dataset.suf || ''; if (matchMedia('(prefers-reduced-motion:reduce)').matches || !end) { el.textContent = Math.round(end).toLocaleString('en-US') + suf; return; }
+    const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 900), v = end * (1 - Math.pow(1 - k, 3)); el.textContent = Math.round(v).toLocaleString('en-US') + suf; if (k < 1) requestAnimationFrame(f); })(t0); });
+}
+
+
+/* ---------- WhatsApp message templates ---------- */
+const WA_KEYS = [['received', 'Order received'], ['payment_reminder', 'Payment reminder'], ['payment_confirmed', 'Payment confirmed'], ['processing', 'Preparing the order'], ['shipped', 'Order shipped'], ['delivered', 'Order delivered'], ['cancelled', 'Order cancelled']];
+const WA_DEFAULT = {
+  ar: {
+    received: 'أهلاً {name} 🌸\nشكراً لاختيارك {store}. استلمنا طلبك رقم {order} بإجمالي {total}.\n{items}\nهنراجع الطلب ونتواصل معاك قريباً لتأكيد التوصيل.',
+    payment_reminder: 'أهلاً {name} 🌸\nطلبك رقم {order} بإجمالي {total} في انتظار الدفع عن طريق {payment} على الرقم {payto}.\nبعد التحويل ابعتلنا صورة التأكيد هنا علشان نبدأ تجهيز طلبك.',
+    payment_confirmed: 'أهلاً {name} 🌸\nتم تأكيد استلام دفعتك للطلب رقم {order} بمبلغ {total} ✅\nدلوقتي بنجهّز طلبك وهنبلغك أول ما يتشحن. شكراً لثقتك في {store}.',
+    processing: 'أهلاً {name} 🌸\nطلبك رقم {order} دلوقتي قيد التجهيز، وهنبلغك أول ما يتشحن.',
+    shipped: 'أهلاً {name} 🌸\nطلبك رقم {order} اتشحن وفي الطريق ليك 🚚\n{tracking}\n{cod}\nمندوب الشحن هيتواصل معاك قريب.',
+    delivered: 'أهلاً {name} 🌸\nطلبك رقم {order} اتسلّم ✨ نتمنى المنتجات تعجبك، ولو عندك أي ملاحظة إحنا موجودين دايماً.\nشكراً لاختيارك {store}.',
+    cancelled: 'أهلاً {name}\nتم إلغاء طلبك رقم {order}. لو احتجت أي مساعدة تواصل معانا وإحنا في خدمتك.'
+  },
+  en: {
+    received: 'Hello {name} 🌸\nThank you for choosing {store}. We have received your order {order} ({total}).\n{items}\nWe will review it and contact you shortly to confirm delivery.',
+    payment_reminder: 'Hello {name} 🌸\nYour order {order} ({total}) is waiting for payment via {payment} to {payto}.\nPlease send us the transfer confirmation here so we can start preparing it.',
+    payment_confirmed: 'Hello {name} 🌸\nWe have received your payment of {total} for order {order} ✅\nWe are preparing your order now and will let you know as soon as it ships. Thank you for trusting {store}.',
+    processing: 'Hello {name} 🌸\nYour order {order} is now being prepared. We will let you know as soon as it ships.',
+    shipped: 'Hello {name} 🌸\nYour order {order} has shipped and is on its way 🚚\n{tracking}\n{cod}\nThe courier will contact you soon.',
+    delivered: 'Hello {name} 🌸\nYour order {order} has been delivered ✨ We hope you love it. Tell us if you need anything.\nThank you for choosing {store}.',
+    cancelled: 'Hello {name}\nYour order {order} has been cancelled. If you need any help, just message us.'
+  }
+};
+const STATUS_TPL = { Pending: 'received', Processing: 'processing', Shipped: 'shipped', Delivered: 'delivered', Cancelled: 'cancelled' };
+const waLang = () => { if (S.mlang) return S.mlang; try { return localStorage.getItem('vestra_wa_lang') || 'ar'; } catch (e) { return 'ar'; } };
+const setWaLang = l => { S.mlang = l; try { localStorage.setItem('vestra_wa_lang', l); } catch (e) { /* noop */ } };
+function tplText(lang, k) { const o = ((S.db.settings || {}).waTemplates || {})[lang] || {}; return typeof o[k] === 'string' && o[k].trim() ? o[k] : WA_DEFAULT[lang][k]; }
+function intlPhone(raw) {
+  const AR = { '٠': 0, '١': 1, '٢': 2, '٣': 3, '٤': 4, '٥': 5, '٦': 6, '٧': 7, '٨': 8, '٩': 9, '۰': 0, '۱': 1, '۲': 2, '۳': 3, '۴': 4, '۵': 5, '۶': 6, '۷': 7, '۸': 8, '۹': 9 };
+  let d = String(raw || '').replace(/[٠-٩۰-۹]/g, c => AR[c]).replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('20') && d.length === 12) return d;
+  if (d.startsWith('0') && d.length === 11) return '20' + d.slice(1);
+  if (d.length === 10 && d.startsWith('1')) return '20' + d;
+  if (d.startsWith('200') && d.length === 13) return '20' + d.slice(3);
+  return d;
+}
+function fillTpl(text, o, lang) {
+  const c = o.customer || {}, pm = (S.db.settings || {}).payments || {}, ar = lang === 'ar';
+  const map = {
+    name: (c.name || '').trim().split(/\s+/)[0] || '', order: orderId(o), total: fmt(orderTotal(o)), store: 'VESTRA', payment: payOf(o),
+    items: (o.items || []).map(i => `• ${Number(i.quantity || i.qty)} × ${i.name}`).join('\n'),
+    payto: o.paymentMethod === 'instapay' ? ((pm.instapay || {}).handle || '') : ((pm.vodafone || {}).number || ''),
+    tracking: o.shipInfo ? (ar ? 'بيانات الشحن: ' : 'Shipping details: ') + o.shipInfo : '',
+    cod: o.paymentMethod === 'cod' ? (ar ? 'المبلغ المطلوب عند الاستلام: ' : 'Amount due on delivery: ') + fmt(orderTotal(o)) : ''
+  };
+  return text.replace(/\{(\w+)\}/g, (m, k) => k in map ? map[k] : m).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+function suggestTpl(o) { const st = orderStatus(o); if (st === 'Pending') return !isPaid(o) && o.paymentMethod !== 'cod' ? 'payment_reminder' : 'received'; if (st === 'Processing' && isPaid(o)) return 'payment_confirmed'; return STATUS_TPL[st] || 'received'; }
+function openWa(id, key) {
+  const o = S.db.orders.find(x => orderId(x) === id); if (!o) { toast('Order not found.', 'bad'); return; }
+  const c = o.customer || {}, phone = intlPhone(c.phone); let lang = waLang(), k = key || suggestTpl(o);
+  const m = modal({ title: 'WhatsApp message', wide: true, body: `<div class="f">
+    <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><b>${esc(c.name)}</b> <span class="mut">&middot; order ${esc(id)}</span><br><span class="mut num" dir="ltr">${esc(c.phone)}</span></div>
+      <div class="chips" id="wLang"><button type="button" class="chip" data-l="ar">العربية</button><button type="button" class="chip" data-l="en">English</button></div></div>
+    ${phone ? '' : '<div class="banner">This phone number does not look valid. WhatsApp may not open the chat.</div>'}
+    <div class="chips" id="wKeys">${WA_KEYS.map(([kk, n]) => `<button type="button" class="chip" data-k="${kk}">${n}</button>`).join('')}</div>
+    <div class="fld"><label for="wTxt">Message <small>(you can edit it before sending)</small></label><textarea id="wTxt" dir="auto" style="min-height:210px"></textarea></div></div>`,
+    footer: `<button class="btn btn-g" id="wCopy">Copy message</button><button class="btn btn-wa" id="wSend">${ic('wa')}Open WhatsApp</button>` });
+  const txt = $('#wTxt', m), paint = () => { $$('#wLang .chip', m).forEach(b => b.classList.toggle('on', b.dataset.l === lang)); $$('#wKeys .chip', m).forEach(b => b.classList.toggle('on', b.dataset.k === k)); };
+  const fill = () => { txt.value = fillTpl(tplText(lang, k), o, lang); paint(); };
+  $('#wLang', m).onclick = e => { const b = e.target.closest('[data-l]'); if (b) { lang = b.dataset.l; setWaLang(lang); fill(); } };
+  $('#wKeys', m).onclick = e => { const b = e.target.closest('[data-k]'); if (b) { k = b.dataset.k; fill(); } };
+  $('#wCopy', m).onclick = async () => { try { await navigator.clipboard.writeText(txt.value); toast('Message copied'); } catch (e) { txt.select(); toast('Press copy on your keyboard', 'bad'); } };
+  $('#wSend', m).onclick = () => { if (!txt.value.trim()) return; window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(txt.value), '_blank', 'noopener'); };
+  fill();
+}
+function shipPrompt(id) {
+  const o = S.db.orders.find(x => orderId(x) === id); if (!o) return;
+  const m = modal({ title: 'Order shipped', body: `<div class="f"><p>Add courier or tracking details for <b>${esc(id)}</b> (optional). The customer sees them on the website and in the WhatsApp message.</p><div class="fld"><label for="sp-in">Courier / tracking number</label><input type="text" id="sp-in" value="${esc(o.shipInfo)}" maxlength="120"></div></div>`,
+    footer: `<button class="btn btn-g" id="sp-skip">Skip</button><button class="btn btn-wa" id="sp-go">${ic('wa')}Save &amp; prepare WhatsApp</button>` });
+  $('#sp-skip', m).onclick = () => { closeModal(true); openWa(id, 'shipped'); };
+  $('#sp-go', m).onclick = async e => { const v = $('#sp-in', m).value.trim(); const r = await run(e.currentTarget, () => ops.patchOrder(id, { shipInfo: v }), 'Shipping details saved'); if (r.ok) { closeModal(true); openWa(id, 'shipped'); } };
+}
+function bindOrderModal(m, id) {
+  $('#o-save', m).onclick = e => run(e.currentTarget, () => ops.patchOrder(id, { shipInfo: $('#o-ship', m).value.trim(), adminNote: $('#o-note', m).value.trim() }), 'Order details saved');
+  $('#o-wa', m).onclick = () => openWa(id);
+  $('#o-print', m).onclick = () => printOrder(id);
+}
+function printOrder(id) {
+  const o = S.db.orders.find(x => orderId(x) === id); if (!o) return; const c = o.customer || {};
+  const w = window.open('', '_blank'); if (!w) { toast('Allow pop-ups to print.', 'bad'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Order ${esc(id)}</title><style>body{font-family:Arial,sans-serif;color:#222;margin:28px;font-size:14px}h1{margin:0;letter-spacing:.2em;font-size:26px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}.r{text-align:right}.box{border:1px solid #ccc;border-radius:8px;padding:12px;margin:10px 0}</style></head><body>
+  <h1>VESTRA</h1><p>Order <b>${esc(id)}</b> &middot; ${esc(dFull(o.date))}</p>
+  <div class="box"><b>Deliver to</b><br>${esc(c.name)}<br>${esc(c.phone)}<br>${esc(c.address)}${c.city ? ', ' + esc(c.city) : ''}</div>
+  <table><thead><tr><th>Product</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>${(o.items || []).map(i => `<tr><td>${esc(i.name)}</td><td class="r">${Number(i.quantity || i.qty)}</td><td class="r">${esc(fmt(i.price))}</td><td class="r">${esc(fmt(i.lineTotal || i.price * (i.quantity || i.qty)))}</td></tr>`).join('')}</tbody></table>
+  <p class="r"><b>Total: ${esc(fmt(orderTotal(o)))}</b></p>
+  <p>Payment: ${esc(payOf(o))} &middot; ${isPaid(o) ? 'PAID' : o.paymentMethod === 'cod' ? 'COLLECT ' + esc(fmt(orderTotal(o))) + ' ON DELIVERY' : 'NOT PAID YET'}</p>
+  ${o.adminNote ? `<p>Note: ${esc(o.adminNote)}</p>` : ''}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+}
+function exportCsv() {
+  const q = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = [['Order', 'Date', 'Customer', 'Phone', 'Email', 'City', 'Address', 'Items', 'Total EGP', 'Payment method', 'Paid', 'Status', 'Shipping info', 'Note']]
+    .concat(ordersFiltered().map(o => { const c = o.customer || {}; return [orderId(o), dFull(o.date), c.name, c.phone, c.email, c.city, c.address, (o.items || []).map(i => `${Number(i.quantity || i.qty)}x ${i.name}`).join(' | '), orderTotal(o), payOf(o), isPaid(o) ? 'Yes' : 'No', orderStatus(o), o.shipInfo || '', o.adminNote || '']; }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'vestra-orders-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function beep() { try { const A = window.AudioContext || window.webkitAudioContext, c = new A(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.setValueAtTime(.15, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .4); o.start(); o.stop(c.currentTime + .4); } catch (e) { /* sound blocked */ } }
+function attentionHtml(db) {
+  const td = dayKey(new Date()), today = db.orders.filter(o => { const t = new Date(o.date); return !isNaN(t) && dayKey(t) === td; });
+  const todayRev = sum(today.filter(o => orderStatus(o) !== 'Cancelled').map(orderTotal)), by = s => db.orders.filter(o => orderStatus(o) === s).length;
+  const unpaid = db.orders.filter(o => !isPaid(o) && o.paymentMethod !== 'cod' && !['Cancelled', 'Delivered'].includes(orderStatus(o))).length;
+  const low = db.products.filter(p => p.stock != null && p.stock !== '' && +p.stock <= 5).length;
+  const T = [[unpaid, 'Waiting for payment', 'awaiting', 'all', 1], [by('Pending'), 'New orders', 'all', 'Pending', 1], [by('Processing'), 'To prepare / ship', 'all', 'Processing', 0], [by('Shipped'), 'On the way', 'all', 'Shipped', 0]];
+  return `<section class="card" style="margin-top:16px"><div class="head"><h2>${ic('bolt')}Needs your attention</h2></div>
+    <div class="today"><span>Today: <b>${today.length}</b> order${today.length === 1 ? '' : 's'}</span><span>Revenue today: <b>${fmt(todayRev)}</b></span></div>
+    <div class="att">${T.map(([n, l, p, s, hot]) => `<button type="button" data-go="orders" data-opay="${p}" data-ost="${s}" class="${hot && n ? 'hot' : ''}"><b>${n}</b><span>${l}</span></button>`).join('')}
+    <button type="button" data-go="products" data-pf="low" class="${low ? 'hot' : ''}"><b>${low}</b><span>Low stock products</span></button></div></section>`;
+}
+
+/* ---------- views ---------- */
+const stockTag = p => p.stock == null || p.stock === '' ? '' : (+p.stock <= 0 ? 'out' : +p.stock <= 5 ? 'low' : '');
+const pById = id => S.db.products.find(p => p.id === id);
+const badgeHtml = st => `<span class="tag s-${st}">${st}</span>`;
+
+function vDashboard() {
+  const db = S.db, lv = live(db), rev = sum(lv.map(orderTotal)), pend = db.orders.filter(o => orderStatus(o) === 'Pending').length;
+  const days = dailySeries(db, S.range), months = monthlySeries(db, 6), thisM = months[months.length - 1].v, prevM = months[months.length - 2].v;
+  const sp = dailySeries(db, 12).map(x => x.v), recent = db.orders.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+  const top = topProducts(db).slice(0, 3), open = db.settings.storeOpen !== false, mx = Math.max(1, ...months.map(m => m.v));
+  const delta = prevM > 0 ? Math.round((thisM - prevM) / prevM * 100) : null;
+  return `<h1 class="hello">Welcome back, Admin</h1><p class="sub">Here is what is happening with your store today.</p>
+  <div class="grid g4 stagger">
+    <div class="card stat"><span class="ico">${ic('bag')}</span><div><b data-count="${db.orders.length}">0</b><span>Total Orders</span></div>${spark(sp)}</div>
+    <div class="card stat"><span class="ico">${ic('coins')}</span><div><b><span data-count="${rev}">0</span><em>EGP</em></b><span>Total Revenue</span></div>${spark(sp)}</div>
+    <div class="card stat"><span class="ico">${ic('box')}</span><div><b data-count="${db.products.length}">0</b><span>Total Products</span></div>${spark(sp)}</div>
+    <div class="card stat"><span class="ico">${ic('clip')}</span><div><b data-count="${pend}">0</b><span>Pending Orders</span></div>${spark(sp)}</div>
+  </div>
+  ${attentionHtml(db)}
+  <div class="grid g2" style="margin-top:16px">
+    <section class="card"><div class="head"><h2>${ic('bars')}Sales Overview</h2><select id="rangeSel" class="btn btn-g btn-sm" aria-label="Range">${[7, 30, 90].map(n => `<option value="${n}"${S.range === n ? ' selected' : ''}>Last ${n} Days</option>`).join('')}</select></div>
+      ${lv.length ? lineChart(days, 320) : `<div class="empty">${ic('chart')}<p>No sales yet. Revenue appears here once orders arrive.</p></div>`}</section>
+    <section class="card"><div class="head"><h2>${ic('clip')}Recent Orders</h2><a class="link" href="#" data-go="orders">View All ${ic('arrow')}</a></div>
+      ${recent.length ? `<div class="tw"><table class="tbl rs cp"><thead><tr><th>#</th><th>Customer</th><th>Amount</th><th>Status</th><th>Time</th></tr></thead><tbody>${recent.map(o => `<tr><td data-l="Order" class="num"><b>${esc(orderId(o))}</b></td><td data-l="Customer">${esc((o.customer || {}).name)}</td><td data-l="Amount" class="num">${fmt(orderTotal(o))}</td><td data-l="Status">${badgeHtml(orderStatus(o))}</td><td data-l="Time" class="mut num">${ago(o.date)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${ic('bag')}<p>No orders yet.</p></div>`}</section>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <section class="card"><div class="head"><h2>${ic('star')}Best Selling Products</h2><a class="link" href="#" data-go="analytics">View All ${ic('arrow')}</a></div>
+      ${top.length ? `<div class="top-prod">${top.map(t => { const p = pById(t.id); return `<div class="tp"><img src="${imgSrc(p && p.image)}" alt="" loading="lazy"><b>${esc(t.name)}</b><span class="mut">${t.qty} sold</span><br><b class="num" style="color:var(--purple)">${fmt(t.rev)}</b></div>`; }).join('')}</div>` : `<div class="empty">${ic('star')}<p>Best sellers appear after the first sale.</p></div>`}</section>
+    <section class="card"><div class="head"><h2>${ic('bolt')}Quick Actions</h2></div><div class="qa">
+      <button data-act="qa-add">${ic('box')}Add Product</button><button data-go="orders">${ic('bag')}View Orders</button>
+      <button data-go="products" data-pf="low">${ic('box')}Update Stock</button><button data-go="settings">${ic('gear')}Store Settings</button></div></section>
+    <section class="card"><div class="head"><h2>${ic('pulse')}Store Status</h2></div>
+      <div class="ss"><div><h3 class="${open ? '' : 'closed'}" id="ssTxt">Store is ${open ? 'Open' : 'Closed'}</h3><span class="mut">${open ? 'Customers can place orders' : 'Checkout is paused on the website'}</span></div>
+      <label class="sw"><input type="checkbox" id="storeToggle" ${open ? 'checked' : ''} aria-label="Store open"><i></i></label></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <span class="mut">Revenue (this month)</span>
+      <div class="row" style="align-items:flex-end;justify-content:space-between;gap:12px"><div><b style="font-size:1.55rem;color:var(--purple)">${fmt(thisM)}</b>${delta == null ? '' : `<br><span class="tag ${delta >= 0 ? 't-ok' : 't-err'}">${delta >= 0 ? '+' : ''}${delta}% vs last month</span>`}</div>
+      <div class="mini" style="width:110px" title="Monthly revenue, last 6 months">${months.map(m => `<i style="height:${Math.max(6, m.v / mx * 100)}%" data-tip="${M[m.d.getMonth()]}|${esc(fmt(m.v))}"></i>`).join('')}</div></div></section>
+  </div>
+  <section class="card" style="margin-top:16px"><div class="head"><h2>${ic('chart')}Monthly Revenue</h2><span class="mut">Last 6 months, excluding cancelled orders</span></div>${lv.length ? barChart(months, 210) : `<div class="empty"><p>No revenue recorded yet.</p></div>`}</section>`;
+}
+function bindDashboard() {
+  const sel = $('#rangeSel'); sel.onchange = () => { S.range = +sel.value; renderView(true); };
+  const tg = $('#storeToggle'); tg.onchange = async () => { const v = tg.checked; tg.disabled = true;
+    const r = await run(null, () => ops.saveSettings({ storeOpen: v }), v ? 'Store is now open' : 'Store is now closed'); if (!r.ok) { tg.checked = !v; tg.disabled = false; } };
+}
+
+/* ----- Orders ----- */
+const payFilter = o => S.opay === 'all' || (S.opay === 'paid' && isPaid(o)) || (S.opay === 'awaiting' && !isPaid(o) && o.paymentMethod !== 'cod') || (S.opay === 'cod' && !isPaid(o) && o.paymentMethod === 'cod');
+const dateFilter = o => { if (S.odate === 'all') return true; const t = new Date(o.date); if (isNaN(t)) return false; const n = new Date(); return t >= new Date(n.getFullYear(), n.getMonth(), n.getDate() - (S.odate === 'today' ? 0 : +S.odate - 1)); };
+function ordersFiltered() {
+  const q = key(S.oq);
+  return S.db.orders.filter(o => (S.ost === 'all' || orderStatus(o) === S.ost) && payFilter(o) && dateFilter(o) && (!q || [orderId(o), (o.customer || {}).name, (o.customer || {}).phone].some(x => key(x).includes(q)))).sort((a, b) => new Date(b.date) - new Date(a.date));
+}
+function ordersList() {
+  const l = ordersFiltered(); if (!l.length) return `<div class="empty">${ic('bag')}<p>${S.db.orders.length ? 'No orders match your filters.' : 'No orders yet. New website orders appear here automatically.'}</p></div>`;
+  return `<div class="tw"><table class="tbl rs"><thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Items</th><th>Total</th><th>Payment</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${l.map(o => { const c = o.customer || {}, st = orderStatus(o);
+    return `<tr><td data-l="Order" class="num"><b>${esc(orderId(o))}</b></td><td data-l="Customer">${esc(c.name)}</td><td data-l="Phone" class="num">${esc(c.phone)}</td>
+    <td data-l="Items" style="max-width:240px">${(o.items || []).map(i => `${Number(i.quantity || i.qty)}&times; ${esc(i.name)}`).join('<br>')}</td><td data-l="Total" class="num"><b>${fmt(orderTotal(o))}</b></td><td data-l="Payment">${esc(payOf(o))}<br>${payTag(o)}${!isPaid(o) && st !== 'Cancelled' ? `<br><button class="btn btn-p btn-sm" style="margin-top:6px" data-act="pay" data-id="${esc(orderId(o))}">${ic('check')}Confirm payment</button>` : ''}</td><td data-l="Date" class="num mut">${esc(dFull(o.date))}</td>
+    <td data-l="Status"><select class="st-sel s-${st}" data-act="status" data-id="${esc(orderId(o))}" aria-label="Status of ${esc(orderId(o))}">${STATUSES.map(s => `<option${s === st ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
+    <td data-l="Details" style="white-space:nowrap"><button class="ibtn" data-act="order" data-id="${esc(orderId(o))}" aria-label="View order">${ic('eye')}</button><button class="ibtn wa" data-act="wa" data-id="${esc(orderId(o))}" aria-label="Send WhatsApp message">${ic('wa')}</button><button class="ibtn" data-act="print" data-id="${esc(orderId(o))}" aria-label="Print order">${ic('print')}</button></td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function vOrders() {
+  const cnt = s => S.db.orders.filter(o => orderStatus(o) === s).length;
+  return `<h1 class="hello">Orders</h1><p class="sub">${S.db.orders.length} order${S.db.orders.length === 1 ? '' : 's'} in the database. Orders are never deleted.</p>
+  <div class="tools"><label class="search">${ic('search')}<input type="text" id="oq" placeholder="Order ID, name or phone" value="${esc(S.oq)}"></label>
+  <div class="chips" id="ochips"><button class="chip${S.ost === 'all' ? ' on' : ''}" data-st="all">All</button>${STATUSES.map(s => `<button class="chip${S.ost === s ? ' on' : ''}" data-st="${s}">${s} (${cnt(s)})</button>`).join('')}</div></div>
+  <div class="tools"><select id="opay" aria-label="Payment filter">${[['all', 'All payments'], ['awaiting', 'Awaiting payment'], ['paid', 'Paid'], ['cod', 'Cash on delivery']].map(([k, n]) => `<option value="${k}"${S.opay === k ? ' selected' : ''}>${n}</option>`).join('')}</select>
+  <select id="odate" aria-label="Date filter">${[['all', 'All time'], ['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days']].map(([k, n]) => `<option value="${k}"${S.odate === k ? ' selected' : ''}>${n}</option>`).join('')}</select>
+  <span class="sp"></span><button class="btn btn-g btn-sm" data-act="export">${ic('dl')}Export CSV</button></div>
+  <div class="card" id="oList">${ordersList()}</div>`;
+}
+function bindOrders() {
+  $('#oq').oninput = debounce(e => { S.oq = e.target.value; $('#oList').innerHTML = ordersList(); }, 150);
+  $('#opay').onchange = e => { S.opay = e.target.value; $('#oList').innerHTML = ordersList(); };
+  $('#odate').onchange = e => { S.odate = e.target.value; $('#oList').innerHTML = ordersList(); };
+  $('#ochips').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; S.ost = b.dataset.st; $$('#ochips .chip').forEach(c => c.classList.toggle('on', c === b)); $('#oList').innerHTML = ordersList(); };
+}
+function openOrder(id) {
+  const o = S.db.orders.find(x => orderId(x) === id); if (!o) return; const c = o.customer || {}, st = orderStatus(o);
+  const m = modal({ title: 'Order ' + id, wide: true, body: `<div class="f">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">${badgeHtml(st)}<span class="mut">${esc(dFull(o.date))}</span></div>
+    <div class="f2"><div><small class="mut">Customer</small><br><b>${esc(c.name)}</b></div><div><small class="mut">Phone</small><br><b>${esc(c.phone)}</b></div>
+    <div><small class="mut">Email</small><br>${esc(c.email) || '<span class="mut">Not provided</span>'}</div><div><small class="mut">Payment method</small><br>${esc(payOf(o))} ${payTag(o)}${o.paidAt ? `<br><small class="mut">Confirmed ${esc(dFull(o.paidAt))}</small>` : ''}</div></div>
+    <div><small class="mut">Address</small><br>${esc(c.address)}${c.city ? ', ' + esc(c.city) : ''}</div>
+    <div class="f2"><div class="fld"><label for="o-ship">Courier / tracking <small>(the customer sees this)</small></label><input type="text" id="o-ship" value="${esc(o.shipInfo)}" maxlength="120"></div>
+    <div class="fld"><label for="o-note">Internal note <small>(only you)</small></label><textarea id="o-note" maxlength="400" style="min-height:48px">${esc(o.adminNote)}</textarea></div></div>
+    <div><button type="button" class="btn btn-g btn-sm" id="o-save">${ic('check')}Save details</button></div>
+    <div class="tw"><table class="tbl"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Line total</th></tr></thead><tbody>${(o.items || []).map(i => `<tr><td>${esc(i.name)}</td><td class="num">${Number(i.quantity || i.qty)}</td><td class="num">${fmt(i.price)}</td><td class="num">${fmt(i.lineTotal || (i.price * (i.quantity || i.qty)))}</td></tr>`).join('')}</tbody></table></div>
+    <div class="row" style="justify-content:space-between"><span class="mut">Discounts ${fmt(o.discounts || 0)}</span><b style="font-size:1.2rem;color:var(--purple)">Total ${fmt(orderTotal(o))}</b></div>
+    ${Array.isArray(o.statusHistory) && o.statusHistory.length ? `<div><small class="mut">Status history</small><br>${o.statusHistory.map(h => `${histHtml(h)} <small class="mut">${esc(dFull(h.at))}</small>`).join('<br>')}</div>` : ''}</div>`, footer: `<button class="btn btn-g" id="o-print">${ic('print')}Print</button><button class="btn btn-wa" id="o-wa">${ic('wa')}WhatsApp</button>` + (isPaid(o) ? `<button class="btn btn-g" data-act="unpay" data-id="${esc(id)}">Undo payment confirmation</button>` : (st !== 'Cancelled' ? `<button class="btn btn-p" data-act="pay" data-id="${esc(id)}">${ic('check')}Confirm payment</button>` : '')) + '<button class="btn btn-g" data-close>Close</button>' });
+  bindOrderModal(m, id);
+}
+async function payOrder(id, paid) {
+  const o = S.db.orders.find(x => orderId(x) === id); if (!o) return;
+  const ok = await confirmBox({ title: paid ? 'Confirm payment' : 'Undo payment confirmation', text: paid ? `Confirm that you received <b>${fmt(orderTotal(o))}</b> for order <b>${esc(id)}</b>? The customer will see <b>Payment confirmed</b> on the website.` : `Mark order <b>${esc(id)}</b> as not paid again?`, ok: paid ? 'Confirm payment' : 'Undo' });
+  if (!ok) return;
+  const r = await run(null, () => ops.setPayment(id, paid), paid ? 'Payment confirmed. The customer can see it on the website.' : 'Payment confirmation removed', paid ? { label: 'WhatsApp customer', fn: () => openWa(id, 'payment_confirmed') } : null);
+  if (r.ok && !modalEl) { /* table already re-rendered by the sync hook */ }
+}
+
+/* ----- Products ----- */
+function productsFiltered() {
+  const q = key(S.pq);
+  return S.db.products.filter(p => {
+    if (q && ![p.name, p.brand, p.collectionLabel, p.id].some(x => key(x).includes(q))) return false;
+    if (S.pf === 'visible') return p.visible !== false; if (S.pf === 'hidden') return p.visible === false;
+    if (S.pf === 'best') return !!p.bestseller; if (S.pf === 'low') return p.stock != null && p.stock !== '' && +p.stock <= 5; return true;
+  });
+}
+function productsList() {
+  const l = productsFiltered(); if (!l.length) return `<div class="empty">${ic('box')}<p>${S.db.products.length ? 'No products match your filters.' : 'No products yet. Add your first product.'}</p></div>`;
+  return `<div class="tw"><table class="tbl rs"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Visible</th><th>Best seller</th><th></th></tr></thead><tbody>${l.map(p => `<tr>
+    <td class="nl"><div class="pc"><img class="thumb" src="${imgSrc(p.image)}" alt="" loading="lazy"><div><b>${esc(p.name)}</b><small>${esc(p.brand || p.id)}${p.badge ? ' &middot; ' + esc(p.badge) : ''}</small></div></div></td>
+    <td data-l="Category">${esc(p.collectionLabel)}</td>
+    <td data-l="Price" class="num"><b>${fmt(p.price)}</b>${p.compareAt > p.price ? `<br><small class="mut"><s>${fmt(p.compareAt)}</s></small>` : ''}</td>
+    <td data-l="Stock"><input class="stock-in ${stockTag(p)}" type="number" min="0" step="1" inputmode="numeric" placeholder="Unlimited" value="${p.stock == null ? '' : esc(p.stock)}" data-act="stock" data-id="${esc(p.id)}" aria-label="Stock for ${esc(p.name)}"></td>
+    <td data-l="Visible"><label class="sw"><input type="checkbox" data-act="vis" data-id="${esc(p.id)}" ${p.visible !== false ? 'checked' : ''} aria-label="Visible on website"><i></i></label></td>
+    <td data-l="Best seller"><label class="sw"><input type="checkbox" data-act="best" data-id="${esc(p.id)}" ${p.bestseller ? 'checked' : ''} aria-label="Best seller"><i></i></label></td>
+    <td data-l="Actions"><button class="ibtn" data-act="edit-p" data-id="${esc(p.id)}" aria-label="Edit">${ic('edit')}</button><button class="ibtn dng" data-act="del-p" data-id="${esc(p.id)}" aria-label="Delete">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function vProducts() {
+  const F = [['all', 'All'], ['visible', 'Visible'], ['hidden', 'Hidden'], ['best', 'Best sellers'], ['low', 'Low stock']];
+  return `<div class="head"><div><h1 class="hello">Products</h1><p class="sub" style="margin-bottom:0">${S.db.products.length} product${S.db.products.length === 1 ? '' : 's'}. Changes go live on the website within seconds.</p></div><button class="btn btn-p" data-act="qa-add">${ic('plus')}Add Product</button></div>
+  <div class="tools"><label class="search">${ic('search')}<input type="text" id="pq" placeholder="Search products" value="${esc(S.pq)}"></label><div class="chips" id="pchips">${F.map(([k, n]) => `<button class="chip${S.pf === k ? ' on' : ''}" data-pf="${k}">${n}</button>`).join('')}</div></div>
+  <div class="card" id="pList">${productsList()}</div>`;
+}
+function bindProducts() {
+  $('#pq').oninput = debounce(e => { S.pq = e.target.value; $('#pList').innerHTML = productsList(); }, 150);
+  $('#pchips').onclick = e => { const b = e.target.closest('[data-pf]'); if (!b) return; S.pf = b.dataset.pf; $$('#pchips .chip').forEach(c => c.classList.toggle('on', c === b)); $('#pList').innerHTML = productsList(); };
+}
+const BADGES = ['SPECIAL OFFER', 'LIMITED OFFER', 'NEW', 'BEST SELLER'];
+function productForm(p) {
+  const v = p || { visible: true, collections: [], price: '', compareAt: '', stock: null, image: '', badge: '' };
+  const cols = S.db.collections;
+  return `<form class="f" id="pf" novalidate>
+   <div class="fld"><label for="f-name">Product name</label><input type="text" id="f-name" name="name" value="${esc(v.name)}" maxlength="120"><div class="err" data-e="name"></div></div>
+   <div class="f2"><div class="fld"><label for="f-brand">Brand <small>(optional)</small></label><input type="text" id="f-brand" name="brand" value="${esc(v.brand)}" maxlength="60"></div>
+   <div class="fld"><label for="f-size">Size <small>(optional, e.g. 400ml)</small></label><input type="text" id="f-size" name="size" value="${esc(v.size)}" maxlength="40"></div></div>
+   <div class="fld"><label for="f-desc">Description</label><textarea id="f-desc" name="desc" maxlength="1200">${esc(v.desc)}</textarea></div>
+   <div class="f2"><div class="fld"><label for="f-price">Price (EGP)</label><input type="number" id="f-price" name="price" min="1" step="any" inputmode="decimal" value="${esc(v.price)}"><div class="err" data-e="price"></div></div>
+   <div class="fld"><label for="f-cmp">Compare-at price <small>(optional)</small></label><input type="number" id="f-cmp" name="compareAt" min="0" step="any" inputmode="decimal" value="${v.compareAt ? esc(v.compareAt) : ''}"><div class="err" data-e="compareAt"></div></div></div>
+   <div class="fld"><label for="f-img">Image URL <small>(full link, or a file such as product-01.jpg on your site)</small></label>
+     <div class="prev"><img id="f-prev" src="${imgSrc(v.image)}" alt="Preview"><input type="text" id="f-img" name="image" value="${esc(v.image)}" inputmode="url" autocomplete="off"></div><div class="err" data-e="image"></div></div>
+   <div class="fld"><label for="f-alt">Image description <small>(for accessibility)</small></label><input type="text" id="f-alt" name="alt" value="${esc(v.alt)}" maxlength="200"></div>
+   <div class="f2"><div class="fld"><label for="f-cat">Category label</label><input type="text" id="f-cat" name="collectionLabel" list="catl" value="${esc(v.collectionLabel)}" maxlength="60"><datalist id="catl">${cols.map(c => `<option value="${esc(c.name)}">`).join('')}</datalist></div>
+   <div class="fld"><label for="f-badge">Badge <small>(optional)</small></label><input type="text" id="f-badge" name="badge" list="bdl" value="${esc(v.badge)}" maxlength="24"><datalist id="bdl">${BADGES.map(b => `<option value="${b}">`).join('')}</datalist></div></div>
+   <div class="fld"><label>Collections</label><div class="chk">${cols.length ? cols.map(c => `<label><input type="checkbox" name="col" value="${esc(c.id)}"${(v.collections || []).includes(c.id) ? ' checked' : ''}>${esc(c.short || c.name)}${c.enabled === false ? ' (off)' : ''}</label>`).join('') : '<span class="mut">No collections yet.</span>'}</div></div>
+   <div class="f2"><div class="fld"><label for="f-stock">Stock <small>(leave empty for unlimited)</small></label><input type="number" id="f-stock" name="stock" min="0" step="1" inputmode="numeric" value="${v.stock == null ? '' : esc(v.stock)}"><div class="err" data-e="stock"></div></div>
+   <div class="fld"><label for="f-type">Bundle label <small>(optional, e.g. 2-Piece Bundle)</small></label><input type="text" id="f-type" name="type" value="${esc(v.type)}" maxlength="40"></div></div>
+   <div class="swrow"><div><b>Bundle product</b><small>Shown in the Bundles section</small></div><label class="sw"><input type="checkbox" name="isBundle" ${v.isBundle ? 'checked' : ''}><i></i></label></div>
+   <div class="swrow"><div><b>Best seller</b><small>Shown in the Customer Favourites carousel</small></div><label class="sw"><input type="checkbox" name="bestseller" ${v.bestseller ? 'checked' : ''}><i></i></label></div>
+   <div class="swrow"><div><b>Visible on website</b><small>Hidden products stay saved but customers cannot see them</small></div><label class="sw"><input type="checkbox" name="visible" ${v.visible !== false ? 'checked' : ''}><i></i></label></div></form>`;
+}
+let imgDims = null;
+function openProduct(id) {
+  const p = id ? pById(id) : null; if (id && !p) { toast('This product no longer exists.', 'bad'); return; }
+  imgDims = p && p.w ? { w: p.w, h: p.h } : null;
+  const m = modal({ title: p ? 'Edit product' : 'Add product', wide: true, body: productForm(p), footer: '<button class="btn btn-g" data-close>Cancel</button><button class="btn btn-p" id="pSave">Save product</button>' });
+  const stamp = new Date().toISOString(), img = $('#f-img', m);
+  const prev = debounce(() => { const u = img.value.trim(), pv = $('#f-prev', m); pv.src = u; if (u) { const t = new Image(); t.onload = () => { if (img.value.trim() === u) imgDims = { w: t.naturalWidth, h: t.naturalHeight }; }; t.src = u; } }, 350);
+  img.addEventListener('input', prev); if (p) prev();
+  $('#pSave', m).onclick = async e => {
+    const f = $('#pf', m), g = n => f.elements[n], errs = {}, name = g('name').value.trim(), price = +g('price').value, cmp = g('compareAt').value === '' ? 0 : +g('compareAt').value, image = g('image').value.trim();
+    const sv = g('stock').value.trim(), stock = sv === '' ? null : +sv;
+    if (!name) errs.name = 'Enter a product name.'; if (!(price > 0)) errs.price = 'Enter a price above 0.';
+    if (cmp && cmp <= price) errs.compareAt = 'Must be higher than the price, or leave empty.';
+    if (!image || !/^(https?:\/\/|data:image\/|\/|\.\/|[\w\-./%]+\.(jpe?g|png|webp|gif|avif|svg))/i.test(image)) errs.image = 'Enter an image URL.';
+    if (stock !== null && (!Number.isInteger(stock) || stock < 0)) errs.stock = 'Use a whole number, 0 or more.';
+    $$('.fld', f).forEach(x => x.classList.remove('bad')); $$('[data-e]', f).forEach(x => { x.textContent = errs[x.dataset.e] || ''; if (errs[x.dataset.e]) x.closest('.fld').classList.add('bad'); });
+    if (Object.keys(errs).length) { const b = $('.fld.bad input', f); b && b.focus(); return; }
+    const vals = { name, brand: g('brand').value.trim(), size: g('size').value.trim(), desc: g('desc').value.trim(), price, compareAt: cmp, image, alt: g('alt').value.trim() || name,
+      collectionLabel: g('collectionLabel').value.trim(), badge: g('badge').value.trim(), collections: $$('[name=col]:checked', f).map(x => x.value), stock,
+      type: g('type').value.trim(), isBundle: g('isBundle').checked, bestseller: g('bestseller').checked, visible: g('visible').checked };
+    if (imgDims) { vals.w = imgDims.w; vals.h = imgDims.h; } else if (!p) { vals.w = 735; vals.h = 985; }
+    if (!p) vals.pos = '50% 50%';
+    const r = await run(e.currentTarget, () => ops.saveProduct(vals, id || null, stamp), p ? 'Product updated on the website' : 'Product added to the website');
+    if (r.ok) closeModal();
+  };
+}
+async function deleteProduct(id) {
+  const p = pById(id); if (!p) return;
+  if (!await confirmBox({ title: 'Delete product', text: `Delete <b>${esc(p.name)}</b>? It will disappear from the website. Past orders keep their records.`, ok: 'Delete', danger: true })) return;
+  await run(null, () => ops.deleteProduct(id), 'Product deleted');
+}
+
+/* ----- Collections ----- */
+function vCollections() {
+  const L = S.db.collections, cnt = id => S.db.products.filter(p => (p.collections || []).includes(id)).length;
+  return `<div class="head"><div><h1 class="hello">Collections</h1><p class="sub" style="margin-bottom:0">Order here is the order shown on the website.</p></div><button class="btn btn-p" data-act="add-c">${ic('plus')}Add Collection</button></div>
+  ${L.length ? `<div class="colgrid stagger">${L.map((c, i) => `<article class="card col"><div class="im"><img src="${imgSrc(c.img)}" alt="" loading="lazy"><span class="tag ${c.enabled === false ? 't-mut' : 't-ok'}">${c.enabled === false ? 'Disabled' : 'Enabled'}</span></div>
+    <div class="bd"><div><h3>${esc(c.name)}</h3><span class="mut">${cnt(c.id)} product${cnt(c.id) === 1 ? '' : 's'} &middot; ${esc(c.short)}</span></div>
+    <div class="ss"><span class="mut">Show on website</span><label class="sw"><input type="checkbox" data-act="c-en" data-id="${esc(c.id)}" ${c.enabled !== false ? 'checked' : ''} aria-label="Enable ${esc(c.name)}"><i></i></label></div>
+    <div class="act"><button class="ibtn" data-act="c-up" data-id="${esc(c.id)}" ${i === 0 ? 'disabled' : ''} aria-label="Move up">${ic('up')}</button><button class="ibtn" data-act="c-down" data-id="${esc(c.id)}" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Move down">${ic('down')}</button>
+    <button class="btn btn-g btn-sm" data-act="c-assign" data-id="${esc(c.id)}">${ic('box')}Products</button><span class="sp"></span><button class="ibtn" data-act="c-edit" data-id="${esc(c.id)}" aria-label="Edit">${ic('edit')}</button><button class="ibtn dng" data-act="c-del" data-id="${esc(c.id)}" aria-label="Delete">${ic('trash')}</button></div></div></article>`).join('')}</div>`
+    : `<div class="card empty">${ic('layers')}<p>No collections yet.</p></div>`}`;
+}
+function openCollection(id) {
+  const c = id ? S.db.collections.find(x => x.id === id) : null; if (id && !c) { toast('This collection no longer exists.', 'bad'); return; }
+  const v = c || {}; imgDims = c && c.w ? { w: c.w, h: c.h } : null;
+  const m = modal({ title: c ? 'Edit collection' : 'Add collection', body: `<form class="f" id="cf" novalidate>
+    <div class="fld"><label for="c-name">Name <small>(shown on the collection card)</small></label><input type="text" id="c-name" name="name" value="${esc(v.name)}" maxlength="60"><div class="err" data-e="name"></div></div>
+    <div class="fld"><label for="c-short">Short name <small>(shown on filter buttons)</small></label><input type="text" id="c-short" name="short" value="${esc(v.short)}" maxlength="30"><div class="err" data-e="short"></div></div>
+    <div class="fld"><label for="c-img">Image URL</label><div class="prev"><img id="c-prev" src="${imgSrc(v.img)}" alt="Preview"><input type="text" id="c-img" name="img" value="${esc(v.img)}" inputmode="url" autocomplete="off"></div><div class="err" data-e="img"></div></div>
+    <div class="fld"><label for="c-pos">Image focus <small>(CSS position, e.g. 50% 40%)</small></label><input type="text" id="c-pos" name="pos" value="${esc(v.pos || '50% 50%')}" maxlength="20"></div>
+    <div class="swrow"><div><b>Enabled</b><small>Disabled collections are hidden on the website</small></div><label class="sw"><input type="checkbox" name="enabled" ${v.enabled !== false ? 'checked' : ''}><i></i></label></div></form>`,
+    footer: '<button class="btn btn-g" data-close>Cancel</button><button class="btn btn-p" id="cSave">Save collection</button>' });
+  const stamp = new Date().toISOString(), img = $('#c-img', m);
+  img.addEventListener('input', debounce(() => { const u = img.value.trim(); $('#c-prev', m).src = u; if (u) { const t = new Image(); t.onload = () => { if (img.value.trim() === u) imgDims = { w: t.naturalWidth, h: t.naturalHeight }; }; t.src = u; } }, 350));
+  $('#cSave', m).onclick = async e => {
+    const f = $('#cf', m), g = n => f.elements[n], errs = {}, name = g('name').value.trim(), short = g('short').value.trim(), image = g('img').value.trim();
+    if (!name) errs.name = 'Enter a name.'; if (!short) errs.short = 'Enter a short name.'; if (!image) errs.img = 'Enter an image URL.';
+    $$('.fld', f).forEach(x => x.classList.remove('bad')); $$('[data-e]', f).forEach(x => { x.textContent = errs[x.dataset.e] || ''; if (errs[x.dataset.e]) x.closest('.fld').classList.add('bad'); });
+    if (Object.keys(errs).length) return;
+    const vals = { name, short, img: image, pos: g('pos').value.trim() || '50% 50%', enabled: g('enabled').checked, w: imgDims ? imgDims.w : (v.w || 735), h: imgDims ? imgDims.h : (v.h || 985) };
+    const r = await run(e.currentTarget, () => ops.saveCollection(vals, id || null, stamp), c ? 'Collection updated on the website' : 'Collection added to the website'); if (r.ok) closeModal();
+  };
+}
+function openAssign(id) {
+  const c = S.db.collections.find(x => x.id === id); if (!c) return;
+  const m = modal({ title: 'Products in ' + c.short, body: `<div class="f"><div class="search" style="max-width:none">${ic('search')}<input type="text" id="aq" placeholder="Filter products"></div><div class="pick" id="apick">${S.db.products.map(p => `<label data-n="${esc(key(p.name))}"><input type="checkbox" value="${esc(p.id)}" ${(p.collections || []).includes(id) ? 'checked' : ''}><img class="thumb" style="width:38px;height:38px" src="${imgSrc(p.image)}" alt=""><span>${esc(p.name)}</span></label>`).join('') || '<div class="empty">No products yet.</div>'}</div></div>`,
+    footer: '<button class="btn btn-g" data-close>Cancel</button><button class="btn btn-p" id="aSave">Save</button>' });
+  $('#aq', m).oninput = e => { const q = key(e.target.value); $$('#apick label', m).forEach(l => { l.hidden = q && !l.dataset.n.includes(q); }); };
+  $('#aSave', m).onclick = async e => { const ids = $$('#apick input:checked', m).map(x => x.value); const r = await run(e.currentTarget, () => ops.assign(id, ids), 'Collection products updated'); if (r.ok) closeModal(); };
+}
+
+/* ----- Analytics ----- */
+function vAnalytics() {
+  const db = S.db, lv = live(db), rev = sum(lv.map(orderTotal)), units = sum(topProducts(db).map(t => t.qty)), aov = lv.length ? rev / lv.length : 0;
+  const days = dailySeries(db, S.range), months = monthlySeries(db, 12), top = topProducts(db).slice(0, 8);
+  const byS = STATUSES.map(s => [s, db.orders.filter(o => orderStatus(o) === s).length]), mxS = Math.max(1, ...byS.map(x => x[1]));
+  const pm = {}; lv.forEach(o => { const k = payOf(o) || 'Unknown'; pm[k] = (pm[k] || 0) + 1; }); const pmL = Object.entries(pm).sort((a, b) => b[1] - a[1]), mxP = Math.max(1, ...pmL.map(x => x[1]));
+  const low = db.products.filter(p => p.stock != null && p.stock !== '' && +p.stock <= 5).sort((a, b) => a.stock - b.stock);
+  return `<h1 class="hello">Analytics</h1><p class="sub">Calculated from the real orders in your database. Cancelled orders are excluded from revenue.</p>
+  <div class="grid g4 stagger"><div class="card stat"><span class="ico">${ic('coins')}</span><div><b><span data-count="${rev}">0</span><em>EGP</em></b><span>Revenue</span></div></div>
+  <div class="card stat"><span class="ico">${ic('bag')}</span><div><b data-count="${db.orders.length}">0</b><span>Orders</span></div></div>
+  <div class="card stat"><span class="ico">${ic('chart')}</span><div><b><span data-count="${aov}">0</span><em>EGP</em></b><span>Average order</span></div></div>
+  <div class="card stat"><span class="ico">${ic('box')}</span><div><b data-count="${units}">0</b><span>Units sold</span></div></div></div>
+  <div class="grid g2" style="margin-top:16px"><section class="card"><div class="head"><h2>${ic('bars')}Revenue by day</h2><select id="rangeSel" class="btn btn-g btn-sm" aria-label="Range">${[7, 30, 90].map(n => `<option value="${n}"${S.range === n ? ' selected' : ''}>Last ${n} Days</option>`).join('')}</select></div>${lv.length ? lineChart(days) : '<div class="empty"><p>No sales yet.</p></div>'}</section>
+  <section class="card"><div class="head"><h2>${ic('chart')}Monthly revenue</h2><span class="mut">Last 12 months</span></div>${lv.length ? barChart(months) : '<div class="empty"><p>No sales yet.</p></div>'}</section></div>
+  <div class="grid g3" style="margin-top:16px"><section class="card"><div class="head"><h2>${ic('clip')}Orders by status</h2></div><div class="bars-h">${byS.map(([s, n]) => `<div class="r"><span>${s}</span><div class="tr"><i style="width:${n / mxS * 100}%"></i></div><b>${n}</b></div>`).join('')}</div></section>
+  <section class="card"><div class="head"><h2>${ic('coins')}Payment methods</h2></div>${pmL.length ? `<div class="bars-h">${pmL.map(([s, n]) => `<div class="r"><span>${esc(s)}</span><div class="tr"><i style="width:${n / mxP * 100}%"></i></div><b>${n}</b></div>`).join('')}</div>` : '<div class="empty"><p>No orders yet.</p></div>'}</section>
+  <section class="card"><div class="head"><h2>${ic('alert')}Low stock</h2></div>${low.length ? low.map(p => `<div class="swrow"><span>${esc(p.name)}</span><span class="tag ${+p.stock <= 0 ? 't-err' : 't-warn'}">${+p.stock <= 0 ? 'Out of stock' : p.stock + ' left'}</span></div>`).join('') : '<div class="empty"><p>No products with low or limited stock.</p></div>'}</section></div>
+  <section class="card" style="margin-top:16px"><div class="head"><h2>${ic('star')}Top products</h2></div>${top.length ? `<div class="tw"><table class="tbl rs"><thead><tr><th>Product</th><th>Units sold</th><th>Revenue</th></tr></thead><tbody>${top.map(t => { const p = pById(t.id); return `<tr><td class="nl"><div class="pc"><img class="thumb" src="${imgSrc(p && p.image)}" alt=""><b>${esc(t.name)}</b></div></td><td data-l="Units" class="num">${t.qty}</td><td data-l="Revenue" class="num"><b>${fmt(t.rev)}</b></td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty"><p>Top products appear after the first sale.</p></div>'}</section>`;
+}
+
+/* ----- Settings ----- */
+function vSettings() {
+  const s = S.db.settings, pm = s.payments || {}, pr = s.promo || {}, vf = pm.vodafone || {}, ip = pm.instapay || {}, cod = pm.cod || {}, feat = new Set(s.featuredIds || []);
+  return `<div class="head"><div><h1 class="hello">Settings</h1><p class="sub" style="margin-bottom:0">Everything here is applied to the website after you save.</p></div><button class="btn btn-p" id="sSave">${ic('check')}Save settings</button></div>
+  <form id="sf" novalidate class="grid g2 stagger" style="align-items:start">
+  <div class="grid" style="gap:16px">
+   <section class="card"><div class="head"><h2>${ic('pulse')}Store status</h2></div>
+     <div class="swrow"><div><b>Store is open</b><small>When closed, customers can browse but cannot check out</small></div><label class="sw"><input type="checkbox" name="storeOpen" ${s.storeOpen !== false ? 'checked' : ''}><i></i></label></div>
+     <div class="fld" style="margin-top:12px"><label for="s-closed">Message when closed <small>(optional)</small></label><input type="text" id="s-closed" name="closedMessage" value="${esc(s.closedMessage)}" maxlength="140" placeholder="The store is temporarily closed. Orders are paused for now."></div></section>
+   <section class="card"><div class="head"><h2>${ic('coins')}Payment methods</h2></div>
+     <div class="swrow"><div><b>Vodafone Cash</b><small>Wallet number shown after checkout</small></div><label class="sw"><input type="checkbox" name="p-vodafone" ${vf.enabled !== false ? 'checked' : ''}><i></i></label></div>
+     <div class="f2" style="margin:6px 0 12px"><div class="fld"><label for="s-vn">Number</label><input type="text" id="s-vn" name="vodafoneNumber" value="${esc(vf.number)}" inputmode="tel"></div><div class="fld"><label for="s-va">Account name</label><input type="text" id="s-va" name="vodafoneName" value="${esc(vf.accountName)}"></div></div>
+     <div class="swrow"><div><b>InstaPay</b><small>Handle or number shown after checkout</small></div><label class="sw"><input type="checkbox" name="p-instapay" ${ip.enabled !== false ? 'checked' : ''}><i></i></label></div>
+     <div class="f2" style="margin:6px 0 12px"><div class="fld"><label for="s-in">Handle / number</label><input type="text" id="s-in" name="instaHandle" value="${esc(ip.handle)}"></div><div class="fld"><label for="s-ia">Account name</label><input type="text" id="s-ia" name="instaName" value="${esc(ip.accountName)}"></div></div>
+     <div class="swrow"><div><b>Cash on Delivery</b><small>Customer pays the courier</small></div><label class="sw"><input type="checkbox" name="p-cod" ${cod.enabled !== false ? 'checked' : ''}><i></i></label></div><div class="err" data-e="pay"></div></section>
+   <section class="card"><div class="head"><h2>${ic('users')}WhatsApp</h2></div><div class="fld"><label for="s-wa">WhatsApp number <small>(international format, e.g. 201022950178)</small></label><input type="text" id="s-wa" name="whatsappNumber" value="${esc(s.whatsappNumber)}" inputmode="tel"><div class="err" data-e="wa"></div></div></section>
+  </div>
+  <div class="grid" style="gap:16px">
+   <section class="card"><div class="head"><h2>${ic('bolt')}Announcement bar</h2></div><div class="fld"><label for="s-ann">One announcement per line <small>(leave empty to use the default messages)</small></label><textarea id="s-ann" name="announcements" maxlength="600">${esc((s.announcements || []).join('\n'))}</textarea></div></section>
+   <section class="card"><div class="head"><h2>${ic('star')}Homepage promotion</h2></div><div class="f">
+     <div class="fld"><label for="s-eb">Small heading above the title <small>(optional)</small></label><input type="text" id="s-eb" name="eyebrow" value="${esc(pr.eyebrow)}" maxlength="60"></div>
+     <div class="fld"><label for="s-ht">Hero paragraph <small>(optional)</small></label><textarea id="s-ht" name="heroText" maxlength="260">${esc(pr.text)}</textarea></div>
+     <div class="fld"><label for="s-bt">Promotional banner text <small>(optional, shown under the hero)</small></label><input type="text" id="s-bt" name="bannerText" value="${esc(pr.bannerText)}" maxlength="140"></div>
+     <div class="fld"><label for="s-bl">Banner link <small>(optional, https://... or #shop)</small></label><input type="text" id="s-bl" name="bannerLink" value="${esc(pr.bannerLink)}"><div class="err" data-e="link"></div></div></div></section>
+   <section class="card"><div class="head"><h2>${ic('star')}Featured products</h2><span class="mut">Shown first in the shop</span></div><div class="pick" id="fpick">${S.db.products.map(p => `<label><input type="checkbox" name="feat" value="${esc(p.id)}" ${feat.has(p.id) ? 'checked' : ''}><img class="thumb" style="width:38px;height:38px" src="${imgSrc(p.image)}" alt=""><span>${esc(p.name)}</span></label>`).join('') || '<div class="empty">No products yet.</div>'}</div></section>
+   <section class="card"><div class="head"><h2>${ic('dl')}Backup</h2></div><p class="mut" style="margin-bottom:12px">Download a copy of everything in the database, including all orders.</p><button type="button" class="btn btn-g" id="bk">${ic('dl')}Export backup</button></section>
+  </div></form>`;
+}
+function bindSettings() {
+  $('#bk').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S.db, null, 2)], { type: 'application/json' })); a.download = 'vestra-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  $('#sSave').onclick = async e => {
+    const f = $('#sf'), g = n => f.elements[n], errs = {}, wa = g('whatsappNumber').value.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/\D/g, ''), link = g('bannerLink').value.trim();
+    if (!g('p-vodafone').checked && !g('p-instapay').checked && !g('p-cod').checked) errs.pay = 'Keep at least one payment method enabled.';
+    if (wa.length < 8 || wa.length > 15) errs.wa = 'Enter a valid number with country code.';
+    if (link && !/^(https?:\/\/|#)/i.test(link)) errs.link = 'Link must start with https:// or #.';
+    $$('[data-e]', f).forEach(x => { x.textContent = errs[x.dataset.e] || ''; }); if (Object.keys(errs).length) { toast('Please fix the highlighted fields.', 'bad'); return; }
+    const s = { storeOpen: g('storeOpen').checked, closedMessage: g('closedMessage').value.trim(), whatsappNumber: wa,
+      payments: { vodafone: { enabled: g('p-vodafone').checked, number: g('vodafoneNumber').value.trim(), accountName: g('vodafoneName').value.trim() }, instapay: { enabled: g('p-instapay').checked, handle: g('instaHandle').value.trim(), accountName: g('instaName').value.trim() }, cod: { enabled: g('p-cod').checked } },
+      announcements: g('announcements').value.split('\n').map(x => x.trim()).filter(Boolean), featuredIds: $$('[name=feat]:checked', f).map(x => x.value),
+      promo: { eyebrow: g('eyebrow').value.trim(), text: g('heroText').value.trim(), bannerText: g('bannerText').value.trim(), bannerLink: link } };
+    await run(e.currentTarget, () => ops.saveSettings(s), 'Settings saved and live on the website');
+  };
+}
+
+
+/* ----- Customers ----- */
+function customerRows() {
+  const m = {}, q = key(S.cq);
+  S.db.orders.forEach(o => { const c = o.customer || {}, k = intlPhone(c.phone) || key(c.name); if (!k) return;
+    const r = m[k] || (m[k] = { name: c.name, phone: c.phone, city: c.city, n: 0, spent: 0, last: o.date, lastId: orderId(o) });
+    r.n++; if (orderStatus(o) !== 'Cancelled') r.spent += orderTotal(o);
+    if (new Date(o.date) >= new Date(r.last)) { r.last = o.date; r.lastId = orderId(o); r.name = c.name; r.city = c.city; r.phone = c.phone; } });
+  return Object.values(m).filter(r => !q || [r.name, r.phone, r.city].some(x => key(x).includes(q))).sort((a, b) => b.spent - a.spent);
+}
+function customersList() {
+  const l = customerRows(); if (!l.length) return `<div class="empty">${ic('users')}<p>${S.db.orders.length ? 'No customers match your search.' : 'Customers appear here after their first order.'}</p></div>`;
+  return `<div class="tw"><table class="tbl rs"><thead><tr><th>Customer</th><th>Phone</th><th>City</th><th>Orders</th><th>Total spent</th><th>Last order</th><th></th></tr></thead><tbody>${l.map(r => `<tr>
+    <td data-l="Customer"><b>${esc(r.name)}</b>${r.n > 1 ? ' <span class="tag t-ok">Repeat</span>' : ''}</td><td data-l="Phone" class="num">${esc(r.phone)}</td><td data-l="City">${esc(r.city)}</td>
+    <td data-l="Orders" class="num">${r.n}</td><td data-l="Spent" class="num"><b>${fmt(r.spent)}</b></td><td data-l="Last order" class="num mut">${esc(dFull(r.last))}</td>
+    <td data-l="Contact"><button class="ibtn wa" data-act="wa" data-id="${esc(r.lastId)}" aria-label="WhatsApp ${esc(r.name)}">${ic('wa')}</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function vCustomers() {
+  const n = customerRows().length;
+  return `<h1 class="hello">Customers</h1><p class="sub">${n} customer${n === 1 ? '' : 's'}, built from the orders in your database. Sorted by total spent.</p>
+  <div class="tools"><label class="search">${ic('search')}<input type="text" id="cq" placeholder="Name, phone or city" value="${esc(S.cq)}"></label></div><div class="card" id="cList">${customersList()}</div>`;
+}
+function bindCustomers() { $('#cq').oninput = debounce(e => { S.cq = e.target.value; $('#cList').innerHTML = customersList(); }, 150); }
+
+/* ----- WhatsApp message templates ----- */
+function vMessages() {
+  const cur = waLang(), LB = { ar: 'العربية', en: 'English' };
+  return `<div class="head"><div><h1 class="hello">WhatsApp Messages</h1><p class="sub" style="margin-bottom:0">Edit the ready-made messages. On any order, press the WhatsApp button, pick a message and send it.</p></div><button class="btn btn-p" id="mSave">${ic('check')}Save messages</button></div>
+  <form id="mf" class="card" novalidate><div class="head"><div class="chips" id="mlang">${['ar', 'en'].map(l => `<button type="button" class="chip${cur === l ? ' on' : ''}" data-l="${l}">${LB[l]}</button>`).join('')}</div></div>
+  <div class="legend" aria-label="Placeholders">${['name', 'order', 'total', 'items', 'payment', 'payto', 'tracking', 'cod', 'store'].map(p => `<code>{${p}}</code>`).join('')}</div>
+  <p class="mut" style="margin:8px 0 14px;font-size:.88rem">Placeholders are replaced with the real order details when you send. <code>{payto}</code> is your Vodafone Cash / InstaPay number, <code>{cod}</code> appears only on cash-on-delivery orders.</p>
+  <div class="f">${['ar', 'en'].map(l => WA_KEYS.map(([k, n]) => `<div class="fld" data-lang="${l}"${l !== cur ? ' hidden' : ''}><div class="tplh"><label for="t-${l}-${k}">${n}</label><button type="button" class="link" data-reset="${l}|${k}">Reset</button></div><textarea id="t-${l}-${k}" name="t-${l}-${k}" dir="auto" style="min-height:120px" maxlength="900">${esc(tplText(l, k))}</textarea></div>`).join('')).join('')}</div></form>`;
+}
+function bindMessages() {
+  $('#mlang').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; setWaLang(b.dataset.l); $$('#mlang .chip').forEach(c => c.classList.toggle('on', c === b)); $$('#mf [data-lang]').forEach(f => { f.hidden = f.dataset.lang !== b.dataset.l; }); };
+  $('#mf').onclick = e => { const b = e.target.closest('[data-reset]'); if (!b) return; const [l, k] = b.dataset.reset.split('|'); $('#t-' + l + '-' + k).value = WA_DEFAULT[l][k]; };
+  $('#mSave').onclick = e => {
+    const f = $('#mf'), out = { ar: {}, en: {} };
+    ['ar', 'en'].forEach(l => WA_KEYS.forEach(([k]) => { const v = f.elements['t-' + l + '-' + k].value.trim(); if (v && v !== WA_DEFAULT[l][k]) out[l][k] = v; }));
+    return run(e.currentTarget, () => ops.saveSettings({ waTemplates: out }), 'WhatsApp messages saved');
+  };
+}
+
+/* ---------- router / render ---------- */
+const VIEWS = { dashboard: [vDashboard, bindDashboard], orders: [vOrders, bindOrders], products: [vProducts, bindProducts], collections: [vCollections, null], customers: [vCustomers, bindCustomers], messages: [vMessages, bindMessages], analytics: [vAnalytics, () => { const s = $('#rangeSel'); s.onchange = () => { S.range = +s.value; renderView(true); }; }], settings: [vSettings, bindSettings] };
+function renderView(soft) {
+  const el = $('#view'); $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  if (!S.db) {
+    el.innerHTML = S.loadErr ? `<div class="banner">${ic('alert')}<div><b>Could not load your data.</b><br>${esc(S.loadErr)}</div><button class="btn btn-p btn-sm" id="retry">${ic('refresh')}Try again</button></div><p class="mut">Nothing is shown until real data is loaded from JSONBin.</p>`
+      : '<div class="grid g4"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+    const r = $('#retry'); if (r) r.onclick = () => { S.loadErr = ''; renderView(); load(); }; return;
+  }
+  const sy = window.scrollY; const [fn, bind] = VIEWS[S.view]; el.innerHTML = fn(); if (bind) bind(); countUp(el);
+  el.classList.remove('view'); void el.offsetWidth; if (!soft) el.classList.add('view'); else window.scrollTo(0, sy);
+}
+function go(v) {
+  if (v === 'logout') { confirmBox({ title: 'Log out', text: 'Leave the admin dashboard and return to the store?', ok: 'Log out' }).then(ok => { if (ok) { try { sessionStorage.clear(); } catch (e) { /* noop */ } location.href = 'index.html'; } }); return; }
+  S.view = v; document.body.classList.remove('nav-open'); window.scrollTo(0, 0); renderView();
+}
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); if (g.dataset.pf) S.pf = g.dataset.pf; if (g.dataset.ost) S.ost = g.dataset.ost; if (g.dataset.opay) S.opay = g.dataset.opay; go(g.dataset.go); return; }
+  const n = e.target.closest('#nav [data-v]'); if (n) { go(n.dataset.v); return; }
+  const a = e.target.closest('[data-act]'); if (!a || !S.db) return; const id = a.dataset.id;
+  switch (a.dataset.act) {
+    case 'qa-add': openProduct(); break;
+    case 'edit-p': openProduct(id); break;
+    case 'del-p': deleteProduct(id); break;
+    case 'order': openOrder(id); break;
+    case 'pay': payOrder(id, true); break;
+    case 'wa': openWa(id); break;
+    case 'print': printOrder(id); break;
+    case 'export': exportCsv(); break;
+    case 'unpay': payOrder(id, false); break;
+    case 'add-c': openCollection(); break;
+    case 'c-edit': openCollection(id); break;
+    case 'c-assign': openAssign(id); break;
+    case 'c-up': run(null, () => ops.moveCollection(id, -1), 'Collection order saved'); break;
+    case 'c-down': run(null, () => ops.moveCollection(id, 1), 'Collection order saved'); break;
+    case 'c-del': { const c = S.db.collections.find(x => x.id === id); if (c) confirmBox({ title: 'Delete collection', text: `Delete <b>${esc(c.name)}</b>? Products stay in your catalog but are removed from this collection.`, ok: 'Delete', danger: true }).then(ok => ok && run(null, () => ops.deleteCollection(id), 'Collection deleted')); break; }
+  }
+});
+document.addEventListener('change', async e => {
+  const a = e.target.closest('[data-act]'); if (!a || !S.db) return; const id = a.dataset.id, t = e.target;
+  if (a.dataset.act === 'status') { const prev = orderStatus(S.db.orders.find(o => orderId(o) === id) || {}); t.disabled = true;
+    const nv = t.value; const r = await run(null, () => ops.setStatus(id, nv), 'Order status updated', nv === 'Shipped' ? null : { label: 'WhatsApp customer', fn: () => openWa(id, STATUS_TPL[nv]) }); if (!r.ok) { t.value = prev; t.disabled = false; } else if (nv === 'Shipped') shipPrompt(id); }
+  else if (a.dataset.act === 'vis' || a.dataset.act === 'best') { const k = a.dataset.act === 'vis' ? 'visible' : 'bestseller', v = t.checked; t.disabled = true;
+    const r = await run(null, () => ops.patchProduct(id, { [k]: v }), k === 'visible' ? (v ? 'Product is now visible' : 'Product hidden from the website') : 'Best seller updated'); if (!r.ok) { t.checked = !v; t.disabled = false; } }
+  else if (a.dataset.act === 'stock') { const raw = t.value.trim(), v = raw === '' ? null : +raw; const old = (pById(id) || {}).stock;
+    if (v !== null && (!Number.isInteger(v) || v < 0)) { toast('Stock must be a whole number, 0 or more.', 'bad'); t.value = old == null ? '' : old; return; }
+    const r = await run(null, () => ops.patchProduct(id, { stock: v }), 'Stock updated'); if (!r.ok) t.value = old == null ? '' : old; }
+  else if (a.dataset.act === 'c-en') { const v = t.checked; t.disabled = true; const r = await run(null, () => ops.patchCollection(id, { enabled: v }), v ? 'Collection enabled' : 'Collection disabled'); if (!r.ok) { t.checked = !v; t.disabled = false; } }
+});
+$('#gSearch').addEventListener('submit', e => { e.preventDefault(); const q = $('#gq').value.trim(); if (!q || !S.db) return; const hit = S.db.orders.some(o => [orderId(o), (o.customer || {}).name, (o.customer || {}).phone].some(x => key(x).includes(key(q))));
+  if (hit) { S.oq = q; S.ost = 'all'; go('orders'); } else { S.pq = q; S.pf = 'all'; go('products'); } });
+$('#menuBtn').onclick = () => document.body.classList.toggle('nav-open');
+$('#scrim').onclick = () => document.body.classList.remove('nav-open');
+$('#syncPill').onclick = () => { if (!S.online || !S.db) load(); else poll(); };
+$('#todayTxt').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+$('#yr').textContent = '\u00A9 ' + new Date().getFullYear() + ' VESTRA Admin';
+window.addEventListener('online', () => load()); window.addEventListener('offline', () => { S.online = false; paintSync(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+setInterval(poll, 30000);
+renderView(); load();
+</script>
+</body>
+</html>
